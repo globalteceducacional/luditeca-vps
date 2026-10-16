@@ -144,6 +144,21 @@ Todas usam **requireAppUser**. Retornam apenas conteúdo **publicado** (livros: 
 
 Token de **aluno** ou **professor** que chame `PATCH /puzzle-games/:id` (CMS) recebe **403**.
 
+As listagens de livros (`GET /books`, `GET /app/books`, `GET /me/favorites/books`) devolvem a projeção de cartão (`BOOK_CARD_SELECT`, sem `pages`/`pages_v2`) e o campo **`cover_thumb_url`**: miniatura PNG 400×300 da capa (`.thumbs/{nome}.thumb.png`, gerada no upload), ou `null` se a capa não tiver miniatura. Use-a em grelhas/cartões; a capa original fica para o detalhe.
+
+### Decisão: o app Flutter deve usar `/app/books` (out/2026)
+
+Hoje o app (`luditeca_app`, `LuditecaApiService`) chama `GET /books` e `GET /books/:id`. Essas rotas são do CMS: só exigem login e devolvem **todos** os livros, inclusive `draft`, `review` e `archived`. Um aluno vê rascunhos no catálogo e consegue abri-los.
+
+O app deve migrar para `GET /app/books` e `GET /app/books/:id`:
+
+- filtram `workflow_status = published` (o detalhe devolve 404 para os outros estados);
+- o envelope é o mesmo (`{ data, total, limit, skip }`), com o mesmo cartão e o mesmo `cover_thumb_url`; o detalhe usa a mesma hidratação e o mesmo `view=v2|legacy|both`;
+- `requireAppUser` aceita `aluno`, `professor`, `admin` e `editor`, os mesmos papéis que usam o app hoje;
+- o `total` passa a contar só os publicados, o que também reduz a paginação.
+
+A troca é só no app: basta mudar os dois caminhos em `LuditecaApiService`, sem mudar o parse. As rotas `/books*` ficam como estão para o CMS. `GET /me/favorites/books` ainda não filtra por estado: um favorito que voltou a rascunho continua a aparecer na lista, embora o detalhe via `/app/books/:id` dê 404.
+
 ---
 
 ## 10. Outros

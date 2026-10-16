@@ -1,5 +1,6 @@
 import pLimit from 'p-limit';
-import { presignedGetUrl } from './s3.js';
+import { objectExists, presignedGetUrl } from './s3.js';
+import { companionThumbnailKey } from './imageProcessor.js';
 import { isPagesV2 } from './pagesV2/migrate.js';
 
 /** Concorrência máxima para presigns numa única requisição de detalhe de livro. */
@@ -158,6 +159,53 @@ export async function hydrateBookAssetUrls(
   );
 
   return book;
+}
+
+/**
+ * URL da miniatura (`.thumbs/{nome}.thumb.png`, 400×300) gerada no upload da capa.
+ * `null` quando a capa não está no storage ou a miniatura não existe (capas antigas).
+ */
+export async function resolveCoverThumbUrl(
+  rawCover: unknown,
+  cache: Map<string, string>,
+): Promise<string | null> {
+  // O CMS grava a capa como chave pura (`uid/library/x.jpg`); o app assume o bucket `covers`.
+  const bare =
+    isNonEmptyString(rawCover) && !String(rawCover).includes('://')
+      ? { bucket: 'covers', filePath: String(rawCover).trim().replace(/^\/+/, '') }
+      : null;
+  const storage = parseStorageFromUrl(rawCover) ?? bare;
+  if (!storage ||!/\.(png|jpe?g|webp|gif|avif|bmp)$/i.test(storage.filePath)) return null;
+  const thumb = { bucket: storage.bucket, filePath: companionThumbnailKey(storage.filePath) };
+  const existsKey = `exists:${thumb.bucket}:${thumb.filePath}`;
+  if (!cache.has(existsKey)) {
+    let exists = false;
+    try {
+      exists = await objectExists(thumb.bucket, thumb.filePath);
+    } catch {
+      /* sem miniatura */
+    }
+    cache.set(existsKey, exists ? '1' : '');
+  }
+  if (!cache.get(existsKey)) return null;
+  return resolveStorageUrl(cache, thumb);
+}
+
+/**
+ * Cartão de livro para listagens do app: presign dos assets + `cover_thumb_url`
+ * (o catálogo mostra a miniatura em vez da capa original, que pode ter MBs).
+ */
+export async function hydrateBookCardUrls(
+  card: Record<string, unknown>,
+  cache: Map<string, string>,
+) {
+  const rawCover = card.coverImage ?? card.cover_image;
+  const [thumbUrl] = await Promise.all([
+    resolveCoverThumbUrl(rawCover, cache),
+    hydrateBookAssetUrls(card, cache),
+  ]);
+  card.cover_thumb_url = thumbUrl;
+  return card;
 }
 
 export async function hydratePagesV2MediaUrls(v2: unknown, cache: Map<string, string>) {

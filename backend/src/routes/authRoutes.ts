@@ -14,6 +14,9 @@ import {
   achievementsCatalogPayload,
   syncAchievementsForUser,
 } from '../lib/profileAchievementSync.js';
+import { BOOK_CARD_SELECT, bookCardResponse } from '../lib/bookSerialize.js';
+import { hydrateBookCardUrls } from '../lib/bookMediaHydrate.js';
+import { jsonSafe } from '../lib/serialize.js';
 
 export async function registerAuthRoutes(app: FastifyInstance) {
   const parseJsonMap = (value: unknown): Record<string, unknown> => {
@@ -488,24 +491,26 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     const ids = parseJsonList(row?.favorites).map((v) => Number(v)).filter((v) => Number.isFinite(v));
     if (ids.length === 0) return reply.send([]);
 
+    // Projeção de cartão: antes devolvia `pages` inteiro (MBs por livro) só para a lista.
     const books = await prisma.book.findMany({
       where: { id: { in: ids.map((id) => BigInt(id)) } },
-      include: { authorRel: true },
+      select: BOOK_CARD_SELECT,
     });
-    return reply.send(
-      books.map((b) => ({
-        id: Number(b.id),
-        title: b.title,
-        author: b.author,
-        description: b.description,
-        cover_image: b.coverImage,
-        pages: b.pages,
-        link_slidebook: b.linkSlidebook,
-        created_at: b.createdAt,
-        author_id: b.authorId != null ? Number(b.authorId) : null,
-        category_id: b.categoryId != null ? Number(b.categoryId) : null,
-        authors: b.authorRel ? { id: Number(b.authorRel.id), name: b.authorRel.name } : null,
-      })),
+    const mediaUrlCache = new Map<string, string>();
+    const data = await Promise.all(
+      books.map(async (b) => {
+        const card = bookCardResponse(b) as Record<string, unknown>;
+        await hydrateBookCardUrls(card, mediaUrlCache);
+        // Chaves snake_case que o app já lia nesta rota.
+        return {
+          ...card,
+          id: Number(b.id),
+          created_at: b.createdAt,
+          author_id: b.authorId != null ? Number(b.authorId) : null,
+          category_id: b.categoryId != null ? Number(b.categoryId) : null,
+        };
+      }),
     );
+    return reply.send(jsonSafe(data));
   });
 }

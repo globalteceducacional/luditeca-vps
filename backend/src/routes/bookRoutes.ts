@@ -17,6 +17,7 @@ import { isPagesV2, migratePagesLegacyToV2 } from '../lib/pagesV2/migrate.js';
 import { parseCatalogStringArrayFromBody, persistBookSearchIndex } from '../lib/bookSearchIndex.js';
 import {
   hydrateBookAssetUrls,
+  hydrateBookCardUrls,
   hydrateLegacyPagesMediaUrls,
   hydratePagesV2MediaUrls,
   parseBookDetailView,
@@ -307,8 +308,7 @@ export async function registerBookRoutes(app: FastifyInstance) {
       const data = await Promise.all(
         rows.map(async (r) => {
           const card = bookCardResponse(r) as Record<string, unknown>;
-          await hydrateBookAssetUrls(card, mediaUrlCache);
-          return card;
+          return hydrateBookCardUrls(card, mediaUrlCache);
         }),
       );
       return reply.send(

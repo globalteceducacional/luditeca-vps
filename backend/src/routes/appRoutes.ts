@@ -10,6 +10,7 @@ import {
 import { parsePagination } from '../lib/contentTypes.js';
 import {
   hydrateBookAssetUrls,
+  hydrateBookCardUrls,
   hydrateLegacyPagesMediaUrls,
   hydratePagesV2MediaUrls,
   parseBookDetailView,
@@ -94,8 +95,7 @@ export async function registerAppRoutes(app: FastifyInstance) {
       const items = await Promise.all(
         rows.map(async (r) => {
           const card = bookCardResponse(r) as Record<string, unknown>;
-          await hydrateBookAssetUrls(card, mediaUrlCache);
-          return card;
+          return hydrateBookCardUrls(card, mediaUrlCache);
         }),
       );
       return reply.send(listEnvelope(items, total, limit, skip));
