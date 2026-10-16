@@ -7,6 +7,8 @@ import jwt from 'jsonwebtoken';
 import { buildStorageClient as makeStorageClient } from './storageCompat.mjs';
 import { PrismaClient } from '@prisma/client';
 import { presignedGetUrl } from '../lib/s3.js';
+import { optimizeImageForDelivery } from '../lib/imageProcessor.js';
+import pLimit from 'p-limit';
 import crypto from 'node:crypto';
 
 const MAX_FILE_SIZE = 500 * 1024 * 1024;
@@ -1411,9 +1413,30 @@ function buildImportBaseDir({ userId, bookId, importSessionId }) {
   return `${userId}/imports/${String(importSessionId)}`;
 }
 
-async function uploadSlideImage({ supabase, userId, bookId, importSessionId, importStamp, slideNumber, fileName, binary }) {
-  const extension = path.extname(fileName || '.png') || '.png';
-  const cleanExtension = extension.toLowerCase();
+/**
+ * Conversões de slide em paralelo. Cada GIF animado de slide leva ~20–40 s e
+ * ~150 MB de RAM no sharp; 2 em paralelo equilibra tempo de import e memória.
+ */
+const SLIDE_MEDIA_CONCURRENCY = Math.max(
+  1,
+  parseInt(process.env.PPTX_MEDIA_CONCURRENCY || '2', 10) || 2,
+);
+
+async function uploadSlideImage({ supabase, userId, bookId, importSessionId, importStamp, slideNumber, fileName, binary: originalBinary }) {
+  const originalExtension = (path.extname(fileName || '.png') || '.png').toLowerCase();
+  // GIFs de slide chegavam a 40 MB e PNGs a vários MB: WebP (animado) com largura ≤ 1920 px.
+  const optimized = await optimizeImageForDelivery(
+    Buffer.isBuffer(originalBinary) ? originalBinary : Buffer.from(originalBinary),
+    getMimeFromExtension(originalExtension),
+  );
+  const binary = optimized.changed ? optimized.buffer : originalBinary;
+  const cleanExtension = optimized.changed ? optimized.ext : originalExtension;
+  if (optimized.changed) {
+    importDebug(`slide ${slideNumber}: imagem otimizada`, {
+      from: `${originalExtension} ${originalBinary.length} B`,
+      to: `${cleanExtension} ${binary.length} B`,
+    });
+  }
   const baseDir = buildImportBaseDir({ userId, bookId, importSessionId });
   const targetPath = `${baseDir}/ativos-importacao/pptx-${importStamp}/slide-${String(slideNumber).padStart(3, '0')}${cleanExtension}`;
   const contentType = getMimeFromExtension(cleanExtension);
@@ -1671,8 +1694,9 @@ export async function runImportPptxCore(req, res, { userId, fields, files }) {
 
     /** @type {{ slideNumber: number, fileName: string|null, fileSize: number, textCount: number, shapeCount: number }[]} */
     const slideSummaries = [];
-    /** @type {{ slideNumber: number, uploaded: object|null, textElements: object[], shapeElements: object[], uploadWarning: object|null, transition: object }[]} */
+    /** @type {{ slideNumber: number, chosenName: string|null, uploadTask: Promise<object>|null, uploaded: object|null, textElements: object[], shapeElements: object[], uploadWarning: object|null, transition: object }[]} */
     const slidePayloads = [];
+    const slideMediaLimit = pLimit(SLIDE_MEDIA_CONCURRENCY);
 
     for (const slideXmlPath of slideXmlPaths) {
       const slideNumber = parseInt(slideXmlPath.match(/slide(\d+)\.xml/i)?.[1] || '0', 10);
@@ -1775,8 +1799,8 @@ export async function runImportPptxCore(req, res, { userId, fields, files }) {
           continue;
         }
 
-        let uploaded = null;
-        let uploadWarning = null;
+        /** Upload (com conversão) corre em paralelo; resolvido antes de montar as páginas. */
+        let uploadTask = null;
 
         if (binary) {
           importDebug(`slide ${slideNumber}: upload imagem`, {
@@ -1785,8 +1809,8 @@ export async function runImportPptxCore(req, res, { userId, fields, files }) {
             textos: textElements.length,
             formas: shapeElements.length,
           });
-          try {
-            uploaded = await uploadSlideImage({
+          uploadTask = slideMediaLimit(() =>
+            uploadSlideImage({
               supabase,
               userId,
               bookId,
@@ -1795,17 +1819,10 @@ export async function runImportPptxCore(req, res, { userId, fields, files }) {
               slideNumber,
               fileName: chosenName || `slide-${slideNumber}.png`,
               binary,
-            });
-            uploadedSlides.push(uploaded);
-          } catch (slideError) {
-            uploadWarning = {
-              slideNumber,
-              fileName: chosenName,
-              error: slideError?.message || 'Falha desconhecida no upload do slide',
-            };
-            warnings.push(uploadWarning);
-            importDebug('slide com aviso (continua importação)', uploadWarning);
-          }
+            }),
+          );
+          // Evita "unhandled rejection" enquanto o loop segue; o erro é tratado abaixo.
+          uploadTask.catch(() => {});
         } else {
           importDebug(`slide ${slideNumber}: só texto (sem imagem de fundo)`, {
             textos: textElements.length,
@@ -1815,10 +1832,12 @@ export async function runImportPptxCore(req, res, { userId, fields, files }) {
 
         slidePayloads.push({
           slideNumber,
-          uploaded,
+          chosenName,
+          uploadTask,
+          uploaded: null,
           textElements,
           shapeElements,
-          uploadWarning,
+          uploadWarning: null,
           transition: slideTransition,
         });
       } catch (slideUnhandledError) {
@@ -1833,6 +1852,22 @@ export async function runImportPptxCore(req, res, { userId, fields, files }) {
         importDebugError('falha inesperada no slide (continua importação)', slideUnhandledError, {
           slideNumber,
         });
+      }
+    }
+
+    for (const payload of slidePayloads) {
+      if (!payload.uploadTask) continue;
+      try {
+        payload.uploaded = await payload.uploadTask;
+        uploadedSlides.push(payload.uploaded);
+      } catch (slideError) {
+        payload.uploadWarning = {
+          slideNumber: payload.slideNumber,
+          fileName: payload.chosenName,
+          error: slideError?.message || 'Falha desconhecida no upload do slide',
+        };
+        warnings.push(payload.uploadWarning);
+        importDebug('slide com aviso (continua importação)', payload.uploadWarning);
       }
     }
 
