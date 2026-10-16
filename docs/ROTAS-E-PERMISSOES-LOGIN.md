@@ -32,6 +32,7 @@ Ficheiros de origem: `backend/src/plugins/auth.ts`, `backend/src/lib/roles.ts`, 
 | `requireAuth` | Qualquer utilizador autenticado | **401** `Não autenticado.` |
 | `requireCmsEditor` | `admin`, `editor` | **401** se não autenticado; **403** `Sem permissão.` se for `professor`/`aluno`. |
 | `requireAdmin` | `admin` | **401** / **403** conforme acima. |
+| `requireAppUser` | `aluno`, `professor`, `admin`, `editor` | Leitura na app infantil (`/app/*`). `admin`/`editor` incluídos para testes no mesmo build. |
 
 ---
 
@@ -114,7 +115,53 @@ Todas as rotas abaixo usam **requireCmsEditor** (`admin` ou `editor`):
 
 ---
 
-## 8. Outros
+## 8. Conteúdo CMS (atividades, LIBRAS, puzzle, pinturas)
+
+Todas usam **requireCmsEditor** (`admin` ou `editor`):
+
+| Recurso | Listagem | Detalhe | Criar | Atualizar | Apagar | Extra |
+|---------|----------|---------|-------|-----------|--------|-------|
+| Atividades | `GET /activities` | `GET /activities/:id` | `POST /activities` | `PATCH /activities/:id` | `DELETE /activities/:id` | query `is_published` |
+| LIBRAS | `GET /libras-lessons` | `GET /libras-lessons/:id` | `POST /libras-lessons` | `PATCH /libras-lessons/:id` | `DELETE /libras-lessons/:id` | `PATCH /libras-lessons/reorder` |
+| Puzzle | `GET /puzzle-games` | `GET /puzzle-games/:id` | `POST /puzzle-games` | `PATCH /puzzle-games/:id` | `DELETE /puzzle-games/:id` | |
+| Pinturas | `GET /coloring-pages` | `GET /coloring-pages/:id` | `POST /coloring-pages` | `PATCH /coloring-pages/:id` | `DELETE /coloring-pages/:id` | |
+
+---
+
+## 9. API da app infantil (`/app/*`)
+
+Todas usam **requireAppUser**. Retornam apenas conteúdo **publicado** (livros: `workflow_status = published`; demais: `is_published = true`).
+
+| Método | Rota | Notas |
+|--------|------|--------|
+| `GET` | `/app/books` | Lista leve (sem `pages_v2` completo) |
+| `GET` | `/app/books/:id` | Detalhe com `pages_v2` hidratado; query `view=v2\|legacy\|both` |
+| `GET` | `/app/activities` | |
+| `GET` | `/app/activities/:id` | |
+| `GET` | `/app/libras-lessons` | Ordenado por `sort_order` |
+| `GET` | `/app/puzzle-games` | |
+| `GET` | `/app/coloring-pages` | |
+
+Token de **aluno** ou **professor** que chame `PATCH /puzzle-games/:id` (CMS) recebe **403**.
+
+As listagens de livros (`GET /books`, `GET /app/books`, `GET /me/favorites/books`) devolvem a projeção de cartão (`BOOK_CARD_SELECT`, sem `pages`/`pages_v2`) e o campo **`cover_thumb_url`**: miniatura PNG 400×300 da capa (`.thumbs/{nome}.thumb.png`, gerada no upload), ou `null` se a capa não tiver miniatura. Use-a em grelhas/cartões; a capa original fica para o detalhe.
+
+### Decisão: o app Flutter deve usar `/app/books` (out/2026)
+
+Hoje o app (`luditeca_app`, `LuditecaApiService`) chama `GET /books` e `GET /books/:id`. Essas rotas são do CMS: só exigem login e devolvem **todos** os livros, inclusive `draft`, `review` e `archived`. Um aluno vê rascunhos no catálogo e consegue abri-los.
+
+O app deve migrar para `GET /app/books` e `GET /app/books/:id`:
+
+- filtram `workflow_status = published` (o detalhe devolve 404 para os outros estados);
+- o envelope é o mesmo (`{ data, total, limit, skip }`), com o mesmo cartão e o mesmo `cover_thumb_url`; o detalhe usa a mesma hidratação e o mesmo `view=v2|legacy|both`;
+- `requireAppUser` aceita `aluno`, `professor`, `admin` e `editor`, os mesmos papéis que usam o app hoje;
+- o `total` passa a contar só os publicados, o que também reduz a paginação.
+
+A troca é só no app: basta mudar os dois caminhos em `LuditecaApiService`, sem mudar o parse. As rotas `/books*` ficam como estão para o CMS. `GET /me/favorites/books` ainda não filtra por estado: um favorito que voltou a rascunho continua a aparecer na lista, embora o detalhe via `/app/books/:id` dê 404.
+
+---
+
+## 10. Outros
 
 | Método | Rota | Permissão |
 |--------|------|-----------|
@@ -122,7 +169,7 @@ Todas as rotas abaixo usam **requireCmsEditor** (`admin` ou `editor`):
 
 ---
 
-## 9. Portal Next.js (CMS) — rotas de página e quem acede
+## 11. Portal Next.js (CMS) — rotas de página e quem acede
 
 Comportamento resumido (ver `frontend/pages/*`, `frontend/components/Layout.js`, `frontend/lib/roles.js`):
 
@@ -131,14 +178,15 @@ Comportamento resumido (ver `frontend/pages/*`, `frontend/components/Layout.js`,
 | `/login`, `/forgot-password`, `/reset-password` | Qualquer visitante. |
 | `/`, `/books`, `/books/new`, `/books/[id]/edit`, `/books/[id]/edit-v2`, `/profile` | Utilizador autenticado com papel **admin** ou **editor** (CMS). |
 | `/authors`, `/authors/*`, `/categories`, `/categories/*` | Só **admin** (links no layout). |
+| `/admin`, `/admin/puzzle`, `/admin/coloring`, `/admin/activities`, `/admin/libras` | **admin** ou **editor** (hub e gestão de conteúdo). |
 | `/admin/users`, `/admin/audit` | Só **admin**. |
-| `/app` | **aluno** ou **professor** (área do app; não é CMS de livros). |
+| `/app`, `/app/library`, `/app/activities`, `/app/libras`, `/app/puzzle`, `/app/coloring` | **aluno**, **professor** (e **admin**/**editor** para testes). |
 
 Se um **aluno** ou **professor** aceder a rotas do CMS, o `Layout` redireciona para `/app`.
 
 ---
 
-## 10. Resumo visual (matriz rápida)
+## 12. Resumo visual (matriz rápida)
 
 Legenda por coluna: **books GET** = `GET /books` e `GET /books/:id` (`requireAuth`); **books escrita** = `POST|PATCH|DELETE /books` (`requireCmsEditor`).
 

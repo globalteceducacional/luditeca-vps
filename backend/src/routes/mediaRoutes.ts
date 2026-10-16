@@ -15,7 +15,13 @@ import {
 } from '../lib/s3.js';
 import { requireCmsEditor } from '../plugins/auth.js';
 import { writeAuditLog } from '../lib/auditLog.js';
-import { generateThumbnail, getImageMeta, isSupportedImageType } from '../lib/imageProcessor.js';
+import {
+  companionThumbnailKey,
+  generateThumbnail,
+  getImageMeta,
+  isSupportedImageType,
+  optimizeImageForDelivery,
+} from '../lib/imageProcessor.js';
 
 type MediaType =
   | 'image'
@@ -107,14 +113,6 @@ function extType(name: string) {
   if (['mp4', 'webm', 'mov'].includes(ext)) return 'video';
   if (['pdf', 'doc', 'docx', 'xls', 'xlsx', 'txt'].includes(ext)) return 'document';
   return 'other';
-}
-
-/** Mesma convenção do upload: `dir/.thumbs/{basename}.thumb.png`. */
-function companionThumbnailKey(mediaKey: string): string {
-  const norm = String(mediaKey || '').replace(/\\/g, '/');
-  const dir = path.posix.dirname(norm);
-  const base = path.posix.basename(norm);
-  return `${dir}/.thumbs/${base}.thumb.png`;
 }
 
 function eligibleForThumbnail(filePath: string, fileName: string): boolean {
@@ -400,6 +398,14 @@ export async function registerMediaRoutes(app: FastifyInstance) {
     }
 
     if (!buf) return reply.code(400).send({ error: 'Ficheiro em falta.' });
+
+    // Capas chegavam com 5 MB (PNG 2800 px). O bucket também guarda fundos, por isso
+    // o limite é o de entrega (1920 px), não o de capa. Mantém o formato para não mudar
+    // a extensão/nome que o CMS mostra; GIFs ficam de fora (re-encode animado é lento).
+    if (bucket === 'covers' && !ct.toLowerCase().includes('gif')) {
+      const optimized = await optimizeImageForDelivery(buf, ct, { keepFormat: true });
+      if (optimized.changed) buf = optimized.buffer;
+    }
 
     const safeName = sanitizeFileName(originalName || 'file');
     const stamp = crypto.randomUUID();

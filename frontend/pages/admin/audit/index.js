@@ -1,10 +1,15 @@
 import { useEffect, useState, useCallback } from 'react';
 import Head from 'next/head';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
+import { Card, CardBody, Col, Form, Row, Spinner, Table } from 'reactstrap';
 import Layout from '../../../components/Layout';
+import ArgonEmptyState from '../../../components/argon/ArgonEmptyState';
+import ArgonCmsShell, { ArgonTableCard } from '../../../components/argon/ArgonCmsShell';
+import { LuditecaAlert, LuditecaButton, LuditecaInput } from '../../../components/argon/luditeca';
 import { useAuth } from '../../../contexts/auth';
 import { ROLES } from '../../../lib/roles';
-import { fetchAuditLogs } from '../../../lib/auditLogs';
+import { downloadAuditLogsCsv, fetchAuditLogs } from '../../../lib/auditLogs';
 
 export default function AdminAuditPage() {
   const router = useRouter();
@@ -17,7 +22,23 @@ export default function AdminAuditPage() {
   const [bookIdFilter, setBookIdFilter] = useState('');
   const [actionFilter, setActionFilter] = useState('');
   const [reloadNonce, setReloadNonce] = useState(0);
+  const [exporting, setExporting] = useState(false);
   const limit = 40;
+
+  const handleExportCsv = async () => {
+    setExporting(true);
+    setError(null);
+    try {
+      await downloadAuditLogsCsv({
+        book_id: bookIdFilter.trim() || undefined,
+        action_code: actionFilter.trim() || undefined,
+      });
+    } catch (e) {
+      setError(e.message || 'Falha ao exportar CSV.');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const load = useCallback(async () => {
     if (user?.role !== ROLES.admin) return;
@@ -55,130 +76,156 @@ export default function AdminAuditPage() {
     setReloadNonce((n) => n + 1);
   };
 
+  const clearFilters = () => {
+    setBookIdFilter('');
+    setActionFilter('');
+    setOffset(0);
+    setReloadNonce((n) => n + 1);
+  };
+
   return (
-    <>
+    <Layout>
       <Head>
-        <title>Trilha de ações | Luditeca CMS</title>
+        <title>Trilha de ações | Luditeca</title>
       </Head>
-      <Layout>
-        <div className="container mx-auto px-4 py-6 max-w-7xl">
-          <h1 className="text-2xl font-bold mb-2">Trilha de ações (auditoria)</h1>
-          <p className="text-gray-600 text-sm mb-6">
-            Eventos com código <code className="bg-gray-100 px-1 rounded">EVT:*</code>, utilizador e alvo{' '}
-            <code className="bg-gray-100 px-1 rounded">BOOK:</code>, <code className="bg-gray-100 px-1 rounded">USER:</code>, etc.
-          </p>
-
-          <form onSubmit={applyFilters} className="flex flex-wrap gap-3 items-end mb-6">
-            <div>
-              <label className="block text-xs text-gray-600 mb-1">Filtrar por livro (id)</label>
-              <input
-                value={bookIdFilter}
-                onChange={(e) => setBookIdFilter(e.target.value)}
-                className="border rounded px-2 py-1 w-36"
-                placeholder="ex: 12"
-              />
-            </div>
-            <div>
-              <label className="block text-xs text-gray-600 mb-1">Código / texto</label>
-              <input
-                value={actionFilter}
-                onChange={(e) => setActionFilter(e.target.value)}
-                className="border rounded px-2 py-1 w-48"
-                placeholder="EVT:BOOK"
-              />
-            </div>
-            <button type="submit" className="px-4 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm">
-              Aplicar
-            </button>
-            <button
-              type="button"
-              className="px-4 py-1 border rounded text-sm"
-              onClick={() => {
-                setBookIdFilter('');
-                setActionFilter('');
-                setOffset(0);
-                setReloadNonce((n) => n + 1);
-              }}
-            >
-              Limpar
-            </button>
-          </form>
-
-          {error && (
-            <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded mb-4">{error}</div>
-          )}
-
+      <ArgonCmsShell
+        contentConstrained
+        title="Trilha de ações"
+        subtitle="Eventos EVT:* com utilizador e alvo BOOK:/USER:."
+        headerExtra={
+          <LuditecaButton variant="link" size="sm" tag={Link} href="/admin" className="p-0">
+            ← Hub admin
+          </LuditecaButton>
+        }
+      >
+        <Card className="shadow border-0 mb-4">
+          <CardBody>
+            <Form onSubmit={applyFilters}>
+              <Row>
+                <Col md="3">
+                  <LuditecaInput
+                    label="Livro (id)"
+                    value={bookIdFilter}
+                    onChange={(e) => setBookIdFilter(e.target.value)}
+                    placeholder="ex: 12"
+                  />
+                </Col>
+                <Col md="4">
+                  <LuditecaInput
+                    label="Código / texto"
+                    value={actionFilter}
+                    onChange={(e) => setActionFilter(e.target.value)}
+                    placeholder="EVT:BOOK"
+                  />
+                </Col>
+                <Col md="5" className="d-flex align-items-end flex-wrap pb-3">
+                  <LuditecaButton variant="primary" type="submit" className="mr-2 mb-2">
+                    Aplicar
+                  </LuditecaButton>
+                  <LuditecaButton variant="outline" type="button" className="mr-2 mb-2" onClick={clearFilters}>
+                    Limpar
+                  </LuditecaButton>
+                  <LuditecaButton
+                    variant="info"
+                    type="button"
+                    className="mb-2"
+                    disabled={exporting}
+                    loading={exporting}
+                    onClick={handleExportCsv}
+                  >
+                    Exportar CSV
+                  </LuditecaButton>
+                </Col>
+              </Row>
+            </Form>
+          </CardBody>
+        </Card>
+        {error ? <LuditecaAlert color="danger">{error}</LuditecaAlert> : null}
+        <ArgonTableCard title="Registos">
           {loading ? (
-            <p className="text-gray-600">A carregar…</p>
+            <div className="text-center py-4">
+              <Spinner color="primary" />
+            </div>
           ) : (
             <>
-              <div className="overflow-x-auto border rounded-lg bg-white">
-                <table className="min-w-full text-sm">
-                  <thead className="bg-gray-50 text-left">
+              <div className="table-responsive">
+                <Table className="align-items-center table-flush" size="sm">
+                  <thead className="thead-light">
                     <tr>
-                      <th className="p-2">Data</th>
-                      <th className="p-2">Código</th>
-                      <th className="p-2">Ator</th>
-                      <th className="p-2">Alvo</th>
-                      <th className="p-2">Livro</th>
-                      <th className="p-2">Página</th>
-                      <th className="p-2">Metadados</th>
+                      <th>Data</th>
+                      <th>Código</th>
+                      <th>Ator</th>
+                      <th>Alvo</th>
+                      <th>Livro</th>
+                      <th>Página</th>
+                      <th>Metadados</th>
                     </tr>
                   </thead>
                   <tbody>
                     {rows.length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="p-4 text-gray-500 text-center">
-                          Sem registos.
+                        <td colSpan={7} className="p-0 border-0">
+                          <ArgonEmptyState
+                            variant="inline"
+                            icon="ni ni-paper-diploma"
+                            iconShape="secondary"
+                            title="Sem registos"
+                            description="Não há entradas de auditoria para os filtros atuais."
+                            secondaryLabel="Limpar filtros"
+                            onSecondary={clearFilters}
+                          />
                         </td>
                       </tr>
                     ) : (
                       rows.map((r) => (
-                        <tr key={r.id} className="border-t hover:bg-gray-50">
-                          <td className="p-2 whitespace-nowrap">{r.createdAt ? new Date(r.createdAt).toLocaleString() : ''}</td>
-                          <td className="p-2 font-mono text-xs">{r.actionCode}</td>
-                          <td className="p-2 font-mono text-xs break-all max-w-[120px]">{r.actorUserId || '—'}</td>
-                          <td className="p-2 text-xs break-all max-w-[140px]">
+                        <tr key={r.id}>
+                          <td className="text-nowrap">
+                            {r.createdAt ? new Date(r.createdAt).toLocaleString() : ''}
+                          </td>
+                          <td className="font-monospace small">{r.actionCode}</td>
+                          <td className="small text-break">{r.actorUserId || '—'}</td>
+                          <td className="small text-break">
                             {r.targetType && r.targetId ? `${r.targetType}: ${r.targetId}` : r.targetId || '—'}
                           </td>
-                          <td className="p-2">{r.bookId != null ? String(r.bookId) : '—'}</td>
-                          <td className="p-2 text-xs">{r.pageRef || '—'}</td>
-                          <td className="p-2 text-xs max-w-xs truncate" title={r.metadata ? JSON.stringify(r.metadata) : ''}>
+                          <td>{r.bookId != null ? String(r.bookId) : '—'}</td>
+                          <td className="small">{r.pageRef || '—'}</td>
+                          <td className="small text-truncate" style={{ maxWidth: 200 }} title={r.metadata ? JSON.stringify(r.metadata) : ''}>
                             {r.metadata ? JSON.stringify(r.metadata) : '—'}
                           </td>
                         </tr>
                       ))
                     )}
                   </tbody>
-                </table>
+                </Table>
               </div>
-              <div className="flex justify-between items-center mt-4 text-sm text-gray-600">
-                <span>
+              <div className="d-flex justify-content-between align-items-center mt-3">
+                <span className="text-muted small">
                   Total: {total} · Mostrando {offset + 1}–{Math.min(offset + rows.length, offset + limit)}
                 </span>
-                <div className="space-x-2">
-                  <button
-                    type="button"
+                <div>
+                  <LuditecaButton
+                    variant="outline"
+                    size="sm"
                     disabled={offset === 0}
-                    className="px-3 py-1 border rounded disabled:opacity-40"
+                    className="mr-2"
                     onClick={() => setOffset((o) => Math.max(0, o - limit))}
                   >
                     Anterior
-                  </button>
-                  <button
-                    type="button"
+                  </LuditecaButton>
+                  <LuditecaButton
+                    variant="outline"
+                    size="sm"
                     disabled={offset + rows.length >= total}
-                    className="px-3 py-1 border rounded disabled:opacity-40"
                     onClick={() => setOffset((o) => o + limit)}
                   >
                     Seguinte
-                  </button>
+                  </LuditecaButton>
                 </div>
               </div>
             </>
           )}
-        </div>
-      </Layout>
-    </>
+        </ArgonTableCard>
+      </ArgonCmsShell>
+    </Layout>
   );
 }

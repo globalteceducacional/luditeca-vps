@@ -2,9 +2,12 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
+import ArgonAuth from '../layouts/ArgonAuth';
+import LuditecaAuthCard from '../components/auth/LuditecaAuthCard';
+import { LuditecaAlert, LuditecaButton, LuditecaInput } from '../components/argon/luditeca';
 import { apiFetch } from '../lib/apiClient';
 
-export default function ResetPassword() {
+function ResetPasswordPage() {
   const router = useRouter();
   const [token, setToken] = useState('');
   const [password, setPassword] = useState('');
@@ -23,11 +26,11 @@ export default function ResetPassword() {
     e.preventDefault();
     setError(null);
     if (password.length < 6) {
-      setError('A nova senha deve ter pelo menos 6 caracteres.');
+      setError('A nova palavra-passe deve ter pelo menos 6 caracteres.');
       return;
     }
     if (password !== confirm) {
-      setError('As senhas não coincidem.');
+      setError('As palavras-passe não coincidem.');
       return;
     }
     setLoading(true);
@@ -45,77 +48,92 @@ export default function ResetPassword() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100 px-4">
+    <>
       <Head>
-        <title>Nova senha | Luditeca CMS</title>
+        <title>Nova palavra-passe | Luditeca</title>
       </Head>
-      <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
-        <h1 className="text-2xl font-bold text-center mb-6">Definir nova senha</h1>
 
+      <LuditecaAuthCard
+        title="Definir nova palavra-passe"
+        subtitle={
+          ok
+            ? 'A sua conta está pronta para um novo início de sessão.'
+            : 'Introduza o token recebido e escolha uma palavra-passe segura.'
+        }
+        footer={
+          !ok ? (
+            <p className="mb-0 text-center">
+              <Link href="/login" className="luditeca-auth-link">
+                Voltar ao login
+              </Link>
+            </p>
+          ) : null
+        }
+      >
         {ok ? (
-          <div className="text-center space-y-4">
-            <p className="text-green-700">Senha atualizada. Pode iniciar sessão.</p>
-            <Link href="/login" className="inline-block text-blue-600 hover:underline">
+          <div className="text-center">
+            <LuditecaAlert color="success" className="mb-4">
+              Palavra-passe atualizada com sucesso.
+            </LuditecaAlert>
+            <LuditecaButton variant="primary" tag={Link} href="/login" className="w-100" size="lg">
               Ir para o login
-            </Link>
+            </LuditecaButton>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {error && (
-              <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded text-sm">
+          <form onSubmit={handleSubmit}>
+            {error ? (
+              <LuditecaAlert color="danger" className="mb-4">
                 {error}
-              </div>
-            )}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Token</label>
-              <input
-                type="text"
-                value={token}
-                onChange={(e) => setToken(e.target.value)}
-                required
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm"
-                placeholder="Cole o token do email ou do link (?token=)"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Nova senha</label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                minLength={6}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Confirmar senha</label>
-              <input
-                type="password"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                required
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-            <button
-              type="submit"
+              </LuditecaAlert>
+            ) : null}
+
+            <LuditecaInput
+              label="Token de recuperação"
+              type="text"
+              value={token}
+              onChange={(e) => setToken(e.target.value)}
+              required
               disabled={loading}
-              className={`w-full py-2 px-4 rounded-md text-white font-medium ${
-                loading ? 'bg-blue-400' : 'bg-blue-600 hover:bg-blue-700'
-              }`}
+              hint="O token vem no email de recuperação ou na consola em desenvolvimento."
+            />
+            <LuditecaInput
+              label="Nova palavra-passe"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              minLength={6}
+              disabled={loading}
+              autoComplete="new-password"
+            />
+            <LuditecaInput
+              label="Confirmar palavra-passe"
+              type="password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              required
+              disabled={loading}
+              autoComplete="new-password"
+            />
+
+            <LuditecaButton
+              type="submit"
+              variant="primary"
+              className="w-100"
+              size="lg"
+              loading={loading}
+              loadingLabel="A guardar…"
+              disabled={loading}
             >
-              {loading ? 'A guardar…' : 'Guardar nova senha'}
-            </button>
+              Guardar nova palavra-passe
+            </LuditecaButton>
           </form>
         )}
-
-        <p className="mt-6 text-center text-sm text-gray-600">
-          <Link href="/login" className="text-blue-600 hover:underline">
-            Voltar ao login
-          </Link>
-        </p>
-      </div>
-    </div>
+      </LuditecaAuthCard>
+    </>
   );
 }
+
+ResetPasswordPage.layout = ArgonAuth;
+
+export default ResetPasswordPage;

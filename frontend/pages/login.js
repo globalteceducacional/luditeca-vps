@@ -1,11 +1,31 @@
 import { useState } from 'react';
-import { useRouter } from 'next/router';
+import Head from 'next/head';
 import Link from 'next/link';
+import { useRouter } from 'next/router';
+import { FiEye, FiEyeOff } from 'react-icons/fi';
+import ArgonAuth from '../layouts/ArgonAuth';
+import LuditecaAuthCard from '../components/auth/LuditecaAuthCard';
+import { LuditecaAlert, LuditecaButton, LuditecaInput } from '../components/argon/luditeca';
 import { useAuth } from '../contexts/auth';
+import { ROLES } from '../lib/roles';
 
-export default function Login() {
+function PasswordToggle({ visible, onToggle }) {
+  return (
+    <button
+      type="button"
+      className="btn btn-link btn-sm luditeca-auth-password-toggle p-0"
+      onClick={onToggle}
+      aria-label={visible ? 'Ocultar palavra-passe' : 'Mostrar palavra-passe'}
+    >
+      {visible ? <FiEyeOff size={18} aria-hidden /> : <FiEye size={18} aria-hidden />}
+    </button>
+  );
+}
+
+function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -15,16 +35,17 @@ export default function Login() {
     e.preventDefault();
     setError(null);
     setLoading(true);
-
     try {
-      const result = await login(email, password);
-      if (!result.success) {
-        throw new Error(result.error || 'Falha no login');
+      const result = await login(email.trim(), password);
+      if (!result.success) throw new Error(result.error || 'Falha no login');
+      const role = result.user?.role;
+      if (role === ROLES.aluno || role === ROLES.professor) {
+        router.push('/app');
+      } else {
+        router.push('/books');
       }
-      router.push('/');
     } catch (err) {
-      console.error('Erro ao fazer login:', err);
-      const fallback = 'Falha ao fazer login. Verifique seu email e senha.';
+      const fallback = 'Não foi possível iniciar sessão. Verifique o email e a palavra-passe.';
       const msg = typeof err?.message === 'string' ? err.message.trim() : '';
       setError(msg && msg !== 'Failed to fetch' ? msg : fallback);
     } finally {
@@ -33,68 +54,83 @@ export default function Login() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100">
-      <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
-        <h1 className="text-2xl font-bold text-center mb-6">Login</h1>
+    <>
+      <Head>
+        <title>Iniciar sessão | Luditeca</title>
+        <meta name="description" content="Acesso à plataforma Luditeca — CMS e app educativa." />
+      </Head>
 
-        {error && (
-          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleLogin} className="space-y-4">
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
-              Senha
-            </label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className={`w-full py-2 px-4 ${
-              loading ? 'bg-blue-400' : 'bg-blue-600 hover:bg-blue-700'
-            } text-white font-medium rounded-md transition`}
-          >
-            {loading ? 'Entrando...' : 'Entrar'}
-          </button>
-
-          <p className="text-center text-sm mt-3">
-            <Link href="/forgot-password" className="text-blue-600 hover:underline">
-              Esqueci a senha
+      <LuditecaAuthCard
+        title="Bem-vindo de volta"
+        subtitle="Utilize o email e a palavra-passe da sua conta."
+        footer={
+          <p className="mb-0 text-center">
+            <Link href="/forgot-password" className="luditeca-auth-link">
+              Esqueceu a palavra-passe?
             </Link>
           </p>
+        }
+      >
+        {error ? (
+          <LuditecaAlert color="danger" className="mb-4">
+            {error}
+          </LuditecaAlert>
+        ) : null}
+
+        <form onSubmit={handleLogin} noValidate>
+          <LuditecaInput
+            label="Email"
+            type="email"
+            name="email"
+            autoComplete="email"
+            inputMode="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            disabled={loading}
+            placeholder="nome@escola.pt"
+          />
+
+          <LuditecaInput
+            label="Palavra-passe"
+            type={showPassword ? 'text' : 'password'}
+            name="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            disabled={loading}
+            placeholder="••••••••"
+            labelAction={
+              <PasswordToggle
+                visible={showPassword}
+                onToggle={() => setShowPassword((v) => !v)}
+              />
+            }
+          />
+
+          <LuditecaButton
+            type="submit"
+            variant="primary"
+            className="w-100 mt-2"
+            size="lg"
+            loading={loading}
+            loadingLabel="A iniciar sessão…"
+            disabled={loading}
+          >
+            Entrar
+          </LuditecaButton>
         </form>
 
-        <div className="mt-6 text-center">
-          <Link href="/" className="text-sm text-blue-600 hover:text-blue-800">
-            Voltar para a página inicial
-          </Link>
-        </div>
-      </div>
-    </div>
+        <p className="luditeca-auth-hint text-muted mb-0 mt-4">
+          Editores e administradores entram no CMS. Alunos e professores são encaminhados para a
+          experiência em <strong>/app</strong>.
+        </p>
+      </LuditecaAuthCard>
+    </>
   );
 }
+
+LoginPage.layout = ArgonAuth;
+
+export default LoginPage;

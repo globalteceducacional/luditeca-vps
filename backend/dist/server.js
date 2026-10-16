@@ -5,6 +5,7 @@ import compress from '@fastify/compress';
 import multipart from '@fastify/multipart';
 import path from 'node:path';
 import { createReadStream, existsSync } from 'node:fs';
+import { createGunzip } from 'node:zlib';
 import { registerAuth } from './plugins/auth.js';
 import { registerAuthRoutes } from './routes/authRoutes.js';
 import { registerBookRoutes } from './routes/bookRoutes.js';
@@ -15,6 +16,11 @@ import { registerImportPptxRoute } from './routes/importPptxRoute.js';
 import { registerUserRoutes } from './routes/userRoutes.js';
 import { registerAdminAuditRoutes } from './routes/adminAuditRoutes.js';
 import { registerTelemetryRoutes } from './routes/telemetryRoutes.js';
+import { registerActivityRoutes } from './routes/activityRoutes.js';
+import { registerLibrasLessonRoutes } from './routes/librasLessonRoutes.js';
+import { registerPuzzleGameRoutes } from './routes/puzzleGameRoutes.js';
+import { registerColoringPageRoutes } from './routes/coloringPageRoutes.js';
+import { registerAppRoutes } from './routes/appRoutes.js';
 import { registerHttpTelemetry } from './telemetry/httpTelemetry.js';
 import { assertBucket } from './lib/s3.js';
 /** Omissão 3020 = alinhado com `.env.example` e `frontend/.env.local.example`. Docker define `PORT` explicitamente. */
@@ -40,8 +46,10 @@ function parseCorsOrigin() {
         }
         return [
             'http://localhost:3000',
+            'http://localhost:3001',
             'http://localhost:8080',
             'http://127.0.0.1:3000',
+            'http://127.0.0.1:3001',
             'http://127.0.0.1:8080',
         ];
     }
@@ -97,7 +105,36 @@ async function main() {
         logger: true,
         bodyLimit: 600 * 1024 * 1024,
     });
-    await app.register(cors, { origin: corsOrigin, credentials: true });
+    await app.register(cors, {
+        origin: corsOrigin,
+        credentials: true,
+        // Permite `Content-Encoding: gzip` no corpo (apiFetch / Issue 04).
+        allowedHeaders: [
+            'Authorization',
+            'Content-Type',
+            'Content-Encoding',
+            'Accept',
+            'X-Requested-With',
+        ],
+    });
+    // Issue 04 — descomprimir JSON gzip enviado pelo CMS (apiFetch) antes do parser.
+    // O Content-Length original refere-se ao stream comprimido; removemos para o
+    // limite `bodyLimit` aplicar ao JSON já expandido.
+    app.addHook('preParsing', async (request, _reply, payload) => {
+        const rawEnc = request.headers['content-encoding'];
+        const enc = typeof rawEnc === 'string' ? rawEnc.toLowerCase().split(',')[0].trim() : '';
+        if (enc !== 'gzip')
+            return payload;
+        const rawCt = request.headers['content-type'];
+        const ct = typeof rawCt === 'string' ? rawCt.toLowerCase() : '';
+        if (!ct.includes('application/json'))
+            return payload;
+        delete request.headers['content-encoding'];
+        delete request.headers['content-length'];
+        const gunzip = createGunzip();
+        payload.pipe(gunzip);
+        return gunzip;
+    });
     // Issue 04 — compressão de respostas. Reduz drasticamente o tamanho de
     // payloads grandes (`/books/:id` com pages_v2, listagens, etc.).
     // - threshold 1 KB evita overhead em respostas pequenas.
@@ -121,11 +158,15 @@ async function main() {
     // stream binário; em alguns casos interferia com a cadeia `onSend` do CORS e
     // o Chrome recebia resposta sem `Access-Control-Allow-Origin` em `fetch()`.
     app.get('/media/*', { compress: false }, async (request, reply) => {
-        const wildcard = String(request.params['*'] || '').replace(/^\/+/, '');
+        let wildcard = String(request.params['*'] || '').replace(/^\/+/, '');
         if (!wildcard || wildcard.includes('..')) {
             return reply.code(400).send({ error: 'Caminho inválido.' });
         }
-        const [bucket, ...rest] = wildcard.split('/');
+        // URLs antigas/erradas: `/media/media/pages/...` (prefixo `media/` duplicado).
+        let segments = wildcard.split('/').filter(Boolean);
+        while (segments[0] === 'media' && segments.length > 2)
+            segments.shift();
+        const [bucket, ...rest] = segments;
         if (!bucket || rest.length === 0) {
             return reply.code(400).send({ error: 'Caminho inválido.' });
         }
@@ -187,6 +228,11 @@ async function main() {
     await registerUserRoutes(app);
     await registerTelemetryRoutes(app);
     await registerAdminAuditRoutes(app);
+    await registerActivityRoutes(app);
+    await registerLibrasLessonRoutes(app);
+    await registerPuzzleGameRoutes(app);
+    await registerColoringPageRoutes(app);
+    await registerAppRoutes(app);
     await app.listen({ port, host });
     app.log.info(`API http://${host}:${port}`);
     app.log.info({ corsOrigin }, 'CORS origins permitidas');
