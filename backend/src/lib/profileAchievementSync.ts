@@ -1,42 +1,38 @@
-import { prisma } from './prisma.js';
+import { withLockedProfile } from './profileMutations.js';
 import { evaluateAchievements, ACHIEVEMENT_DEFINITIONS } from './achievements.js';
 import { buildProfileStats } from './profileStats.js';
 
 export async function syncAchievementsForUser(userId: string) {
-  const row = await prisma.profile.findUnique({ where: { userId } });
-  const evaluated = evaluateAchievements({
-    badges: row?.badges ?? [],
-    progress: row?.progress ?? {},
-    booksRead: row?.booksRead ?? 0,
-    favorites: row?.favorites ?? [],
-    xpTotal: row?.xpTotal ?? 0,
-    xpBalance: row?.xpBalance ?? 0,
-  });
-
-  const changed =
-    evaluated.unlocked.length > 0 ||
-    evaluated.xpTotal !== (row?.xpTotal ?? 0) ||
-    evaluated.xpBalance !== (row?.xpBalance ?? 0);
-
-  if (changed) {
-    await prisma.profile.upsert({
-      where: { userId },
-      create: {
-        userId,
-        badges: evaluated.badges,
-        xpTotal: evaluated.xpTotal,
-        xpBalance: evaluated.xpBalance,
-        progress: row?.progress ?? {},
-      },
-      update: {
-        badges: evaluated.badges,
-        xpTotal: evaluated.xpTotal,
-        xpBalance: evaluated.xpBalance,
-      },
+  // Linha bloqueada: evita que dois pedidos somem o XP das conquistas em cima
+  // de valores desatualizados (ou que apaguem XP atribuído em paralelo).
+  return withLockedProfile(userId, async (tx, row) => {
+    const evaluated = evaluateAchievements({
+      badges: row.badges ?? [],
+      progress: row.progress ?? {},
+      booksRead: row.booksRead ?? 0,
+      favorites: row.favorites ?? [],
+      xpTotal: row.xpTotal ?? 0,
+      xpBalance: row.xpBalance ?? 0,
     });
-  }
 
-  return evaluated;
+    const changed =
+      evaluated.unlocked.length > 0 ||
+      evaluated.xpTotal !== (row.xpTotal ?? 0) ||
+      evaluated.xpBalance !== (row.xpBalance ?? 0);
+
+    if (changed) {
+      await tx.profile.update({
+        where: { userId },
+        data: {
+          badges: evaluated.badges,
+          xpTotal: evaluated.xpTotal,
+          xpBalance: evaluated.xpBalance,
+        },
+      });
+    }
+
+    return evaluated;
+  });
 }
 
 export function achievementsCatalogPayload(

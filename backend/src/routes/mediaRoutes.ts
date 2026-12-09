@@ -11,9 +11,11 @@ import {
   objectExists,
   presignedGetUrl,
   presignedPutUrl,
+  publicUrl,
   putObject,
 } from '../lib/s3.js';
-import { requireCmsEditor } from '../plugins/auth.js';
+import sharp from 'sharp';
+import { requireAuth, requireCmsEditor } from '../plugins/auth.js';
 import { writeAuditLog } from '../lib/auditLog.js';
 import {
   companionThumbnailKey,
@@ -45,6 +47,9 @@ const MEDIA_BUCKET_MAP: Record<MediaType, string> = {
   avatar: 'avatars',
   presentation: 'presentations',
 };
+
+/** Fotos de perfil: limite do ficheiro enviado (antes de redimensionar). */
+const AVATAR_MAX_BYTES = 8 * 1024 * 1024;
 
 function parseBookId(request: { query?: any; headers?: any }) {
   const q = request?.query?.bookId != null ? String(request.query.bookId) : '';
@@ -138,6 +143,71 @@ async function attachThumbnailFields(
 }
 
 export async function registerMediaRoutes(app: FastifyInstance) {
+  /**
+   * Foto de perfil do próprio utilizador (qualquer papel autenticado).
+   * `/media/upload` é exclusivo do CMS; aqui o destino é fixo
+   * (`avatars/<uid>/profile/`) e a imagem é sempre re-codificada em JPEG
+   * 512×512, o que também descarta conteúdo que não seja imagem.
+   */
+  app.post('/me/avatar', { preHandler: requireAuth }, async (request, reply) => {
+    const uid = request.user!.id;
+    let input: Buffer | null = null;
+    try {
+      for await (const part of request.parts({ limits: { fileSize: AVATAR_MAX_BYTES } })) {
+        if (part.type === 'file' && part.fieldname === 'file') {
+          input = await part.toBuffer();
+        }
+      }
+    } catch (e) {
+      const code = (e as { code?: string }).code;
+      if (code === 'FST_REQ_FILE_TOO_LARGE') {
+        return reply.code(413).send({ error: 'Imagem demasiado grande (máx. 8 MB).' });
+      }
+      throw e;
+    }
+    if (!input) return reply.code(400).send({ error: 'Ficheiro em falta.' });
+
+    let jpeg: Buffer;
+    try {
+      jpeg = await sharp(input, { limitInputPixels: 40_000_000 })
+        .rotate()
+        .resize(512, 512, { fit: 'cover' })
+        .jpeg({ quality: 85, mozjpeg: true })
+        .toBuffer();
+    } catch {
+      return reply.code(400).send({ error: 'Formato de imagem não suportado.' });
+    }
+
+    const bucket = MEDIA_BUCKET_MAP.avatar;
+    const key = `${userFsBase(uid, 'profile')}/${crypto.randomUUID()}-avatar.jpg`;
+    await putObject(bucket, key, jpeg, 'image/jpeg');
+
+    try {
+      await prisma.mediaFile.create({
+        data: {
+          userId: uid,
+          filePath: key,
+          fileName: 'avatar.jpg',
+          fileType: 'image/jpeg',
+          fileSize: BigInt(jpeg.length),
+          bucketName: bucket,
+        },
+      });
+    } catch {
+      /* metadados opcionais */
+    }
+
+    // URL pública estável (não presignada): é gravada em `profiles.icone`.
+    const url = publicUrl(bucket, key);
+    await prisma.profile.upsert({
+      where: { userId: uid },
+      create: { userId: uid, icone: url },
+      update: { icone: url },
+    });
+
+    return reply.send({ data: { url, path: key }, error: null, bucket });
+  });
+
   /**
    * Lista arquivos/pastas dentro do filesystem do usuário.
    * O client trabalha com `path` relativo (sem uid).
