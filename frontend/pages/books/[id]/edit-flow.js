@@ -44,7 +44,7 @@ export default function EditBookFlowPage() {
   if (!bookId || loading) {
     return (
       <Layout>
-        <ArgonCmsShell title="Editor por tipo" loading loadingLabel="A carregar…" />
+        <ArgonCmsShell title="Editor por tipo" loading loadingLabel="Carregando…" />
       </Layout>
     );
   }

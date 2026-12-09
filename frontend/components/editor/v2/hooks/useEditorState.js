@@ -11,7 +11,7 @@ import { MAX_TIMELINE_STEP } from '../../editorConstants';
 // Contracto do `patcher`:
 //   - Recebe uma cópia rasa da página (`draft`) e pode reescrever as suas keys
 //     de topo (`nodes`, `meta`, `background`).
-//   - NÃO deve mutar sub-objectos partilhados (ex.: `draft.meta.transition.duration = X`);
+//   - NÃO deve mutar subobjetos compartilhados (ex.: `draft.meta.transition.duration = X`);
 //     em vez disso, faça primeiro `draft.meta = { ...draft.meta }` e só depois
 //     mexa nos campos. Os patchers actuais já seguem este padrão.
 

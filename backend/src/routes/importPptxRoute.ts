@@ -116,7 +116,7 @@ export async function registerImportPptxRoute(app: FastifyInstance) {
               ? err.message
               : 'Erro ao processar o upload do PPTX.';
           await reply.code(status).send({
-            error: tooLarge ? 'Ficheiro demasiado grande para o limite do servidor.' : message,
+            error: tooLarge ? 'Arquivo grande demais para o limite do servidor.' : message,
           });
         }
       } finally {

@@ -48,7 +48,7 @@ export function useGifManualCanvas(resolvedUrl, opts, enabled) {
           signal: ac.signal,
           mode: 'cors',
           credentials: 'omit',
-          // Evita cache HTTP do Chrome com entradas antigas (sem CORS) partilhadas
+          // Evita cache HTTP do Chrome com entradas antigas (sem CORS) compartilhadas
           // entre `<img>` e `fetch` — causa "No Access-Control-Allow-Origin".
           cache: 'no-store',
         });

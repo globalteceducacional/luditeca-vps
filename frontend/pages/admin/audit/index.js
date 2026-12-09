@@ -1,10 +1,10 @@
 import { useEffect, useState, useCallback } from 'react';
 import Head from 'next/head';
-import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { Card, CardBody, Col, Form, Row, Spinner, Table } from 'reactstrap';
+import { Card, CardBody, Col, Form, Row, Table } from 'reactstrap';
 import Layout from '../../../components/Layout';
 import ArgonEmptyState from '../../../components/argon/ArgonEmptyState';
+import { TableRowsSkeleton } from '../../../components/argon/LuditecaSkeleton';
 import ArgonCmsShell, { ArgonTableCard } from '../../../components/argon/ArgonCmsShell';
 import { LuditecaAlert, LuditecaButton, LuditecaInput } from '../../../components/argon/luditeca';
 import { useAuth } from '../../../contexts/auth';
@@ -91,12 +91,6 @@ export default function AdminAuditPage() {
       <ArgonCmsShell
         contentConstrained
         title="Trilha de ações"
-        subtitle="Eventos EVT:* com utilizador e alvo BOOK:/USER:."
-        headerExtra={
-          <LuditecaButton variant="link" size="sm" tag={Link} href="/admin" className="p-0">
-            ← Hub admin
-          </LuditecaButton>
-        }
       >
         <Card className="shadow border-0 mb-4">
           <CardBody>
@@ -141,11 +135,11 @@ export default function AdminAuditPage() {
           </CardBody>
         </Card>
         {error ? <LuditecaAlert color="danger">{error}</LuditecaAlert> : null}
-        <ArgonTableCard title="Registos">
+        <ArgonTableCard title="Registros">
           {loading ? (
-            <div className="text-center py-4">
-              <Spinner color="primary" />
-            </div>
+            <Table className="align-items-center table-flush mb-0">
+              <TableRowsSkeleton rows={6} cols={5} />
+            </Table>
           ) : (
             <>
               <div className="table-responsive">
@@ -169,8 +163,7 @@ export default function AdminAuditPage() {
                             variant="inline"
                             icon="ni ni-paper-diploma"
                             iconShape="secondary"
-                            title="Sem registos"
-                            description="Não há entradas de auditoria para os filtros atuais."
+                            title="Sem registros"
                             secondaryLabel="Limpar filtros"
                             onSecondary={clearFilters}
                           />
@@ -218,7 +211,7 @@ export default function AdminAuditPage() {
                     disabled={offset + rows.length >= total}
                     onClick={() => setOffset((o) => o + limit)}
                   >
-                    Seguinte
+                    Próximo
                   </LuditecaButton>
                 </div>
               </div>

@@ -45,7 +45,6 @@ function ForgotPassword() {
 
       <LuditecaAuthCard
         title="Recuperar acesso"
-        subtitle="Indique o email da conta. Por segurança, a resposta é sempre genérica."
         footer={
           <p className="mb-0 text-center">
             <Link href="/login" className="luditeca-auth-link">
@@ -82,7 +81,7 @@ function ForgotPassword() {
             className="w-100"
             size="lg"
             loading={loading}
-            loadingLabel="A enviar…"
+            loadingLabel="Enviando…"
             disabled={loading}
           >
             Pedir recuperação

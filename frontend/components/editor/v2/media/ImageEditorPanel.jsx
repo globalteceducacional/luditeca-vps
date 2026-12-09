@@ -160,7 +160,7 @@ export default function ImageEditorPanel({
                 {editorImageMeta.width > 0
                   ? `Original: ${editorImageMeta.width} × ${editorImageMeta.height}px.`
                   : ''}{' '}
-                Aplicar recorte sobrescreve o ficheiro na biblioteca.
+                Aplicar recorte sobrescreve o arquivo na biblioteca.
               </p>
             </div>
 

@@ -15,7 +15,7 @@ export default function ArgonBreadcrumbs({ items = [] }) {
           return (
             <li key={`${item.label}-${index}`} className="list-inline-item">
               {index > 0 ? (
-                <span className="separator" aria-hidden="true">
+                <span className="luditeca-breadcrumb-sep" aria-hidden="true">
                   /
                 </span>
               ) : null}

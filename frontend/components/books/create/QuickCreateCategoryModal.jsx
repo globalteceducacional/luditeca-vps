@@ -83,7 +83,7 @@ export default function QuickCreateCategoryModal({ isOpen, toggle, onCreated }) 
             form="quick-create-category-form"
             disabled={busy}
             loading={saving}
-            loadingLabel="A criar…"
+            loadingLabel="Criando…"
           >
             Criar e selecionar
           </LuditecaButton>
@@ -92,9 +92,6 @@ export default function QuickCreateCategoryModal({ isOpen, toggle, onCreated }) 
     >
       <Form id="quick-create-category-form" onSubmit={handleSubmit}>
         {error ? <LuditecaAlert color="danger">{error}</LuditecaAlert> : null}
-        <p className="small text-muted">
-          A categoria fica disponível de imediato neste formulário, sem sair do cadastro do livro.
-        </p>
         <LuditecaInput
           label="Nome"
           required
@@ -108,7 +105,7 @@ export default function QuickCreateCategoryModal({ isOpen, toggle, onCreated }) 
           accept="image/*"
           onChange={handleImageUpload}
           disabled={busy}
-          hint={uploading ? 'A enviar imagem…' : undefined}
+          hint={uploading ? 'Enviando imagem…' : undefined}
           formGroupClassName="mb-0"
         />
         {imageUrl ? (

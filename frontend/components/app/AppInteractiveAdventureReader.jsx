@@ -102,7 +102,7 @@ export default function AppInteractiveAdventureReader({
   const handleSave = () => {
     if (run && bookId) {
       saveRunState(bookId, run);
-      setToast('Progresso guardado.');
+      setToast('Progresso salvo.');
     }
   };
 
@@ -112,7 +112,7 @@ export default function AppInteractiveAdventureReader({
       setRun(saved);
       setToast('Progresso carregado.');
     } else {
-      setToast('Nenhum progresso guardado.');
+      setToast('Nenhum progresso salvo.');
     }
   };
 
@@ -121,7 +121,7 @@ export default function AppInteractiveAdventureReader({
   }
 
   if (!run || !currentPage) {
-    return <p className="text-sm text-luditeca-muted">A preparar a aventura…</p>;
+    return <p className="text-sm text-luditeca-muted">Preparando a aventura…</p>;
   }
 
   const isEnding = Boolean(currentPage.is_ending);
@@ -143,7 +143,7 @@ export default function AppInteractiveAdventureReader({
         <div className="flex flex-wrap gap-2">
           <button type="button" className="app-btn-nav text-sm" onClick={handleSave}>
             <FiSave className="inline mr-1" />
-            Guardar
+            Salvar
           </button>
           <button type="button" className="app-btn-nav text-sm" onClick={handleLoad}>
             <FiUpload className="inline mr-1" />

@@ -157,7 +157,7 @@ function LinkedAudioSection({ nodeId, props, onPatchNode, onOpenAudioLibrary, el
             </button>
             <p className="mt-3 text-center text-[10px] leading-snug text-slate-500">
               Abre-se uma janela com os áudios da biblioteca: ouça com o leitor e confirme com{' '}
-              <span className="font-medium text-slate-400">Usar este áudio</span>. Para enviar ficheiros novos, use{' '}
+              <span className="font-medium text-slate-400">Usar este áudio</span>. Para enviar arquivos novos, use{' '}
               <span className="font-medium text-slate-400">Mídia → Áudios</span>.
             </p>
           </div>
@@ -168,7 +168,7 @@ function LinkedAudioSection({ nodeId, props, onPatchNode, onOpenAudioLibrary, el
               <div className="min-w-0 flex-1">
                 <div className="text-[10px] font-bold uppercase tracking-wide text-emerald-400/95">Áudio ligado</div>
                 <div className="mt-0.5 truncate font-mono text-[11px] text-slate-200" title={fileLabel || resolvedSrc}>
-                  {fileLabel || 'Ficheiro de áudio'}
+                  {fileLabel || 'Arquivo de áudio'}
                 </div>
               </div>
             </div>
@@ -1695,7 +1695,7 @@ export default function PropertiesInspector({
                   GIF animado
                 </div>
                 <p className="text-[10px] leading-relaxed text-slate-500">
-                  Ajuste a velocidade em relação ao ficheiro original. Desative o loop infinito para limitar quantas
+                  Ajuste a velocidade em relação ao arquivo original. Desative o loop infinito para limitar quantas
                   vezes a animação corre (1 = só uma vez).
                 </p>
                 <label className="flex flex-col gap-1.5">
@@ -1944,7 +1944,7 @@ export default function PropertiesInspector({
                     className="rounded-md bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
                     onClick={() => setShapeEditorOpen(false)}
                   >
-                    Guardar e fechar
+                    Salvar e fechar
                   </button>
                 </div>
               </div>

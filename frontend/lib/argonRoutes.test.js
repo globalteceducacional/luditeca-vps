@@ -4,7 +4,7 @@ import { ADMIN_NAV, buildCmsSidebarGroups, buildCmsSidebarRoutes } from './argon
 const paths = (user) => buildCmsSidebarRoutes(user).map((r) => r.path);
 
 describe('menu lateral do CMS', () => {
-  it('admin vê o grupo Sistema (utilizadores, auditoria, telemetria)', () => {
+  it('admin vê o grupo Sistema (usuários, auditoria, telemetria)', () => {
     const groups = buildCmsSidebarGroups({ role: 'admin' }).map((g) => g.id);
     expect(groups).toContain('system');
     for (const item of ADMIN_NAV) expect(paths({ role: 'admin' })).toContain(item.path);
@@ -16,7 +16,7 @@ describe('menu lateral do CMS', () => {
     for (const item of ADMIN_NAV) expect(paths({ role })).not.toContain(item.path);
   });
 
-  it('sem utilizador não mostra itens de admin', () => {
+  it('sem usuário não mostra itens de admin', () => {
     for (const item of ADMIN_NAV) expect(paths(null)).not.toContain(item.path);
   });
 

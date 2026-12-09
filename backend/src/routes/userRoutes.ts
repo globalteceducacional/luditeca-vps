@@ -98,6 +98,22 @@ export async function registerUserRoutes(app: FastifyInstance) {
 
     if (Object.keys(data).length === 0) return reply.code(400).send({ error: 'Nada a atualizar.' });
 
+    const current = await prisma.user.findUnique({ where: { id }, select: { role: true } });
+    if (!current) return reply.code(404).send({ error: 'Usuário não encontrado.' });
+
+    // Tirar o papel de admin: nunca a si mesmo, nem deixar o sistema sem admin.
+    if (data.role && current.role === 'admin' && data.role !== 'admin') {
+      if (id === request.user?.id) {
+        return reply
+          .code(400)
+          .send({ error: 'Você não pode remover o seu próprio acesso de administrador.' });
+      }
+      const admins = await prisma.user.count({ where: { role: 'admin' } });
+      if (admins <= 1) {
+        return reply.code(400).send({ error: 'Não é possível remover o último administrador.' });
+      }
+    }
+
     const updated = await prisma.user.update({ where: { id }, data });
 
     if (data.role) {

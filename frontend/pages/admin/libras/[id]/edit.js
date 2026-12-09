@@ -91,7 +91,7 @@ export default function AdminLibrasEditPage() {
       toast.error(err.message);
       return;
     }
-    toast.success(isNew ? 'Lição criada.' : 'Lição guardada.');
+    toast.success(isNew ? 'Lição criada.' : 'Lição salva.');
     router.push('/admin/libras');
   };
 
@@ -100,12 +100,11 @@ export default function AdminLibrasEditPage() {
   return (
     <Layout>
       <Head>
-        <title>{isNew ? 'Nova lição LIBRAS' : 'Editar LIBRAS'} | Admin</title>
+        <title>{isNew ? 'Nova lição LIBRAS' : 'Editar LIBRAS'} | Luditeca</title>
       </Head>
       <ArgonCmsShell
         contentConstrained
         title={isNew ? 'Nova lição LIBRAS' : 'Editar lição'}
-        subtitle="Palavra, imagem e quiz opcional."
         loading={loading}
         headerExtra={
           <LuditecaButton variant="link" size="sm" tag={Link} href="/admin/libras" className="p-0">
@@ -169,7 +168,7 @@ export default function AdminLibrasEditPage() {
               </div>
             ))}
             <LuditecaButton variant="primary" type="submit" disabled={saving} loading={saving} block>
-              {isNew ? 'Criar lição' : 'Guardar'}
+              {isNew ? 'Criar lição' : 'Salvar'}
             </LuditecaButton>
           </Form>
         </ArgonFormCard>

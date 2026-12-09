@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import Head from 'next/head';
-import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { toast } from 'react-hot-toast';
-import { Badge, Form, Media, Spinner, Table } from 'reactstrap';
+import { Badge, Form, Media, Table } from 'reactstrap';
 import AdminImageUploadField from '../../../components/admin/AdminImageUploadField';
 import Layout from '../../../components/Layout';
+import { TableRowsSkeleton } from '../../../components/argon/LuditecaSkeleton';
 import ArgonEmptyState from '../../../components/argon/ArgonEmptyState';
 import ArgonCmsShell, { ArgonTableCard } from '../../../components/argon/ArgonCmsShell';
 import { LuditecaAlert, LuditecaButton, LuditecaInput } from '../../../components/argon/luditeca';
 import ArgonFormCard from '../../../components/argon/ArgonFormCard';
+import useConfirmDialog from '../../../components/argon/useConfirmDialog';
 import { useAuth } from '../../../contexts/auth';
 import {
   createPuzzleGame,
@@ -112,7 +113,20 @@ export default function AdminPuzzlePage() {
     await load();
   };
 
+  const { confirm, confirmDialog } = useConfirmDialog();
+
   const togglePublish = async (row) => {
+    if (
+      row.is_published &&
+      !(await confirm({
+        title: 'Remover da app?',
+        message: `«${row.title || 'Sem título'}» deixa de aparecer para os alunos na app.`,
+        confirmLabel: 'Remover da app',
+        danger: true,
+      }))
+    ) {
+      return;
+    }
     const { error: err } = await updatePuzzleGame(row.id, {
       is_published: !row.is_published,
     });
@@ -121,7 +135,13 @@ export default function AdminPuzzlePage() {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Excluir este quebra-cabeça?')) return;
+    const ok = await confirm({
+      title: 'Excluir este quebra-cabeça?',
+      message: 'Esta ação não pode ser desfeita.',
+      confirmLabel: 'Excluir',
+      danger: true,
+    });
+    if (!ok) return;
     const { error: err } = await deletePuzzleGame(id);
     if (err) setError(err.message);
     else await load();
@@ -131,22 +151,17 @@ export default function AdminPuzzlePage() {
 
   return (
     <Layout>
+      {confirmDialog}
       <Head>
-        <title>Quebra-cabeça | Admin</title>
+        <title>Quebra-cabeça | Luditeca</title>
       </Head>
       <ArgonCmsShell
         contentConstrained
         title="Quebra-cabeça"
-        subtitle="Gestão de puzzles para a app infantil."
         actionLabel="Novo"
         actionIcon="ni ni-fat-add"
         onAction={openCreate}
         actionDisabled={formOpen}
-        headerExtra={
-          <LuditecaButton variant="link" size="sm" tag={Link} href="/admin" className="p-0">
-            ← Hub admin
-          </LuditecaButton>
-        }
         loading={loading && rows.length === 0}
         loadingVariant="table"
         loadingLabel="Quebra-cabeça"
@@ -193,7 +208,7 @@ export default function AdminPuzzlePage() {
                 ))}
               </LuditecaInput>
               <LuditecaButton variant="primary" type="submit" disabled={saving} loading={saving} className="mr-2">
-                {editingId ? 'Guardar' : 'Criar'}
+                {editingId ? 'Salvar' : 'Criar'}
               </LuditecaButton>
               <LuditecaButton variant="outline" type="button" onClick={closeForm}>
                 Cancelar
@@ -201,18 +216,18 @@ export default function AdminPuzzlePage() {
             </Form>
           </ArgonFormCard>
         ) : null}
-        <ArgonTableCard title="Registos">
+        <ArgonTableCard title="Registros">
           {loading ? (
-            <div className="text-center py-4">
-              <Spinner color="primary" />
-            </div>
+            <Table className="align-items-center table-flush mb-0">
+              <TableRowsSkeleton rows={5} cols={5} />
+            </Table>
           ) : (
             <Table className="align-items-center table-flush" responsive>
               <thead className="thead-light">
                 <tr>
                   <th>Puzzle</th>
                   <th>Peças</th>
-                  <th>Estado</th>
+                  <th>Status</th>
                   <th className="text-right">Ações</th>
                 </tr>
               </thead>
@@ -225,7 +240,6 @@ export default function AdminPuzzlePage() {
                         icon="ni ni-app"
                         iconShape="info"
                         title="Nenhum quebra-cabeça"
-                        description="Crie um puzzle com imagem e número de peças."
                         primaryLabel="Novo puzzle"
                         onPrimary={openCreate}
                       />

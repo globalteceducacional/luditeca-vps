@@ -165,7 +165,7 @@ export async function registerMediaRoutes(app: FastifyInstance) {
       }
       throw e;
     }
-    if (!input) return reply.code(400).send({ error: 'Ficheiro em falta.' });
+    if (!input) return reply.code(400).send({ error: 'Arquivo ausente.' });
 
     let jpeg: Buffer;
     try {
@@ -467,7 +467,7 @@ export async function registerMediaRoutes(app: FastifyInstance) {
       }
     }
 
-    if (!buf) return reply.code(400).send({ error: 'Ficheiro em falta.' });
+    if (!buf) return reply.code(400).send({ error: 'Arquivo ausente.' });
 
     // Capas chegavam com 5 MB (PNG 2800 px). O bucket também guarda fundos, por isso
     // o limite é o de entrega (1920 px), não o de capa. Mantém o formato para não mudar
@@ -627,7 +627,7 @@ export async function registerMediaRoutes(app: FastifyInstance) {
         ct = part.mimetype || ct;
       }
     }
-    if (!buf) return reply.code(400).send({ error: 'Ficheiro em falta.' });
+    if (!buf) return reply.code(400).send({ error: 'Arquivo ausente.' });
 
     await putObject(bucket, key, buf, ct);
 

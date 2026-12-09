@@ -11,7 +11,7 @@ export default function AuthThemeToggle() {
       type="button"
       className="luditeca-auth-theme-toggle"
       onClick={toggleResolved}
-      aria-label={isDark ? 'Activar tema claro' : 'Activar tema escuro'}
+      aria-label={isDark ? 'Ativar tema claro' : 'Ativar tema escuro'}
       title={isDark ? 'Tema claro' : 'Tema escuro'}
     >
       {isDark ? <FiSun size={20} aria-hidden /> : <FiMoon size={20} aria-hidden />}

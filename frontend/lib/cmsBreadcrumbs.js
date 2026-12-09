@@ -9,7 +9,7 @@ const BOOK_TYPE_SLUGS = new Set(['animated', 'interactive', 'digital']);
  * @returns {{ label: string, href?: string }[]}
  */
 export function buildCmsBreadcrumbs(pathname, ctx = {}) {
-  const items = [{ label: 'Painel', href: '/books' }];
+  const items = [{ label: 'Painel', href: '/admin' }];
 
   if (pathname === '/books' || pathname === '/books/') {
     items.push({ label: 'Livros' });
@@ -88,18 +88,17 @@ export function buildCmsBreadcrumbs(pathname, ctx = {}) {
   }
 
   const ADMIN_SECTIONS = [
-    { prefix: '/admin/users', label: 'Utilizadores' },
+    { prefix: '/admin/users', label: 'Usuários' },
     { prefix: '/admin/audit', label: 'Trilha de ações' },
     { prefix: '/admin/telemetry', label: 'Telemetria' },
     { prefix: '/admin/activities', label: 'Atividades' },
-    { prefix: '/admin/libras', label: 'Lições LIBRAS' },
+    { prefix: '/admin/libras', label: 'Libras' },
     { prefix: '/admin/puzzle', label: 'Quebra-cabeça' },
     { prefix: '/admin/coloring', label: 'Pinturas' },
   ];
 
   for (const section of ADMIN_SECTIONS) {
     if (pathname.startsWith(section.prefix)) {
-      items.push({ label: 'Administração', href: '/admin' });
       if (pathname.endsWith('/edit') || pathname.endsWith('/new/edit')) {
         items.push({ label: section.label, href: section.prefix });
         items.push({ label: pathname.includes('/new/') ? 'Novo' : 'Editar' });
@@ -110,14 +109,8 @@ export function buildCmsBreadcrumbs(pathname, ctx = {}) {
     }
   }
 
-  if (pathname === '/admin' || pathname === '/admin/') {
-    items.push({ label: 'Administração' });
-    return items;
-  }
-
   if (pathname.startsWith('/admin')) {
-    items.push({ label: 'Administração' });
-    return items;
+    return [{ label: 'Painel' }];
   }
 
   if (pathname.startsWith('/profile')) {

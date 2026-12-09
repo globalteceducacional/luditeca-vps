@@ -167,9 +167,13 @@ export default function InteractiveBookEditor({ form, onChange, onUpload, upload
 
     <>
 
-      <InteractiveSceneGraph pages={scenesForMap} />
+      <div className="luditeca-scene-tools">
 
-      <InteractiveSceneMap pages={scenesForMap} />
+        <InteractiveSceneGraph pages={scenesForMap} />
+
+        <InteractiveSceneMap pages={scenesForMap} />
+
+      </div>
 
       <div className="d-flex flex-wrap justify-content-between align-items-center mb-2">
 
@@ -237,11 +241,6 @@ export default function InteractiveBookEditor({ form, onChange, onUpload, upload
 
       </div>
 
-      <p className="text-muted small mb-3">
-        O <strong>mapa e as escolhas</strong> usam só as cenas. A ordem da lista (setas) aparece na app
-        em <strong>Ordem do livro</strong> (cenas + quiz) ou em <strong>História</strong> (ramificações).
-      </p>
-
 
 
       {timeline.map((item, idx) => {
@@ -256,8 +255,7 @@ export default function InteractiveBookEditor({ form, onChange, onUpload, upload
                 Metadados da história
               </p>
               <p className="small text-muted mb-0">
-                {String(item.story_title || '').trim() || 'Título editorial'} — personagens e itens
-                (bloco técnico; não aparece como página no leitor).
+                {String(item.story_title || '').trim() || 'Título editorial'}
               </p>
             </div>
           );

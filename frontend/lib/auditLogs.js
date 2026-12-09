@@ -15,7 +15,7 @@ export async function fetchAuditLogs(opts = {}) {
 }
 
 /**
- * Descarrega CSV da trilha (filtros opcionais, até 5000 linhas no servidor).
+ * Baixa CSV da trilha (filtros opcionais, até 5000 linhas no servidor).
  * @param {{ book_id?: string; action_code?: string }} opts
  */
 export async function downloadAuditLogsCsv(opts = {}) {

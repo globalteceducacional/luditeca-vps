@@ -19,7 +19,7 @@ export default function ArgonCmsShell({
   breadcrumbContext,
   contentConstrained,
   loading,
-  loadingLabel = 'A carregar…',
+  loadingLabel = 'Carregando…',
   /** 'spinner' | 'books' | 'table' — skeleton em vez de spinner (Fase 4) */
   loadingVariant = 'spinner',
   children,
@@ -54,7 +54,7 @@ export default function ArgonCmsShell({
                   <thead className="thead-light">
                     <tr>
                       <th scope="col">
-                        <span className="sr-only">A carregar</span>
+                        <span className="sr-only">Carregando</span>
                       </th>
                       <th scope="col" />
                       <th scope="col" />

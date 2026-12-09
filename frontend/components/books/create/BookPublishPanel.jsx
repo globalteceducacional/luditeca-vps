@@ -22,7 +22,7 @@ export default function BookPublishPanel({
       <BookPublishChecklist bookType={bookType} form={form} onGoToStep={onGoToStep} />
 
       <LuditecaAlert color="info" className="mb-4">
-        <strong>Rascunho:</strong> pode guardar a qualquer momento e completar o conteúdo depois.
+        <strong>Rascunho:</strong> pode salvar a qualquer momento e completar o conteúdo depois.
         <br />
         <strong>Publicar:</strong> torna o livro visível na app infantil quando o conteúdo estiver
         completo.
@@ -36,14 +36,11 @@ export default function BookPublishPanel({
       ) : null}
 
       <FormGroup>
-        <label className="form-control-label">Estado editorial</label>
+        <label className="form-control-label">Status</label>
         <WorkflowStatusSelect
           value={form.workflow_status}
           onChange={(v) => set('workflow_status', v)}
         />
-        <p className="small text-muted mb-0 mt-1">
-          «Publicado» = visível na biblioteca da app (com login de aluno).
-        </p>
       </FormGroup>
 
       <div className="d-flex flex-wrap mt-4">
@@ -64,7 +61,7 @@ export default function BookPublishPanel({
           className="mb-2"
           disabled={publishing || isPublished || !publishReady}
           loading={publishing}
-          loadingLabel="A publicar…"
+          loadingLabel="Publicando…"
           onClick={onPublishClick}
           title={!publishReady && !isPublished ? 'Complete o checklist antes de publicar' : undefined}
         >
@@ -102,7 +99,7 @@ export function PublishConfirmModal({
             onClick={onConfirm}
             disabled={saving || !ready}
             loading={saving}
-            loadingLabel="A publicar…"
+            loadingLabel="Publicando…"
           >
             Sim, publicar
           </LuditecaButton>
@@ -122,11 +119,7 @@ export function PublishConfirmModal({
             ))}
           </ul>
         </LuditecaAlert>
-      ) : (
-        <p className="small text-muted mb-0">
-          O checklist de publicação está completo. Podes voltar a rascunho mais tarde.
-        </p>
-      )}
+      ) : null}
     </LuditecaModal>
   );
 }

@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { Badge, Card, CardBody, Col, Row } from 'reactstrap';
-import LuditecaAlert from '../../components/argon/LuditecaAlert';
 import { LuditecaButton } from '../../components/argon/luditeca';
 import Layout from '../../components/Layout';
 import ArgonCmsShell from '../../components/argon/ArgonCmsShell';
@@ -27,7 +26,7 @@ export default function NewBookTypePickerPage() {
         <Head>
           <title>Novo livro | Luditeca CMS</title>
         </Head>
-        <ArgonCmsShell title="Novo livro" loading loadingLabel="A carregar…" />
+        <ArgonCmsShell title="Novo livro" loading loadingLabel="Carregando…" />
       </Layout>
     );
   }
@@ -42,11 +41,7 @@ export default function NewBookTypePickerPage() {
       <ArgonCmsShell
         title="Novo livro"
         contentConstrained
-        subtitle={
-          showTypePicker
-            ? 'Escolha o formato na app infantil. Esta escolha não pode ser alterada depois.'
-            : 'Como queres criar este livro?'
-        }
+        subtitle={showTypePicker ? 'O tipo não pode ser alterado depois.' : undefined}
         breadcrumbs={[
           { label: 'Painel', href: '/books' },
           { label: 'Livros', href: '/books' },
@@ -100,15 +95,11 @@ export default function NewBookTypePickerPage() {
                 </Card>
               </Col>
             </Row>
-            <LuditecaAlert color="light" className="border">
-              <strong>Tens um PowerPoint?</strong> Usa o assistente com importação PPTX — não escolhas
-              «livro animado» só para carregar slides.
-            </LuditecaAlert>
           </>
         ) : (
           <>
             <LuditecaButton variant="link" className="p-0 mb-3" type="button" onClick={() => setPath(null)}>
-              ← Voltar à escolha do fluxo
+              ← Voltar
             </LuditecaButton>
             <Row>
               {BOOK_TYPES.map((t) => (
@@ -120,11 +111,6 @@ export default function NewBookTypePickerPage() {
                       </span>
                       <h3 className="h4 mb-2">{t.title}</h3>
                       <p className="text-muted mb-2">{t.description}</p>
-                      {t.whenToUse ? (
-                        <p className="small text-primary mb-3">
-                          <strong>Usa quando:</strong> {t.whenToUse}
-                        </p>
-                      ) : null}
                       <LuditecaButton
                         variant="primary"
                         tag={Link}

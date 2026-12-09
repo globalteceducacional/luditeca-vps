@@ -21,6 +21,7 @@ import { registerLibrasLessonRoutes } from './routes/librasLessonRoutes.js';
 import { registerPuzzleGameRoutes } from './routes/puzzleGameRoutes.js';
 import { registerColoringPageRoutes } from './routes/coloringPageRoutes.js';
 import { registerAppRoutes } from './routes/appRoutes.js';
+import { registerDashboardRoutes } from './routes/dashboardRoutes.js';
 import { registerHttpTelemetry } from './telemetry/httpTelemetry.js';
 import { assertBucket } from './lib/s3.js';
 
@@ -262,6 +263,7 @@ export async function buildApp(opts: { logger?: boolean } = {}) {
   await registerPuzzleGameRoutes(app);
   await registerColoringPageRoutes(app);
   await registerAppRoutes(app);
+  await registerDashboardRoutes(app);
 
   app.log.info({ corsOrigin }, 'CORS origins permitidas');
   return app;

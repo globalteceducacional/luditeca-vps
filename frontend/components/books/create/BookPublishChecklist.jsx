@@ -8,7 +8,7 @@ export default function BookPublishChecklist({ bookType, form, onGoToStep, compa
   if (!items.length) return null;
 
   return (
-    <div className={`mb-4 p-3 rounded border ${ready ? 'border-success bg-light' : 'border-warning'}`}>
+    <div className={`mb-4 p-3 rounded border luditeca-checklist ${ready ? 'border-success' : 'border-warning'}`}>
       <div className="d-flex flex-wrap justify-content-between align-items-center mb-2">
         <p className="small font-weight-bold text-uppercase text-muted mb-0">
           Checklist para publicar
@@ -37,9 +37,11 @@ export default function BookPublishChecklist({ bookType, form, onGoToStep, compa
               />
             )}
             <div className="flex-grow-1">
-              <span className={item.done ? 'text-muted' : item.required ? 'text-dark font-weight-bold' : 'text-muted'}>
+              <span className={item.done ? 'text-muted' : item.required ? 'luditeca-checklist-required' : 'text-muted'}>
                 {item.label}
-                {!item.required ? <span className="font-weight-normal"> (opcional)</span> : null}
+                {!item.required && !item.label.includes('(') ? (
+                  <span className="font-weight-normal"> (recomendado)</span>
+                ) : null}
               </span>
               {item.hint && !item.done ? (
                 <p className="small text-danger mb-0 mt-1">{item.hint}</p>

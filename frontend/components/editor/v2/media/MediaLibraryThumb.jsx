@@ -9,14 +9,14 @@ function isGifNameOrUrl(name, url) {
 }
 
 /**
- * Miniatura da grelha da biblioteca.
- * GIFs mostram só o 1.º frame (estático) — poupa CPU e largura de banda na grelha.
+ * Miniatura da grade da biblioteca.
+ * GIFs mostram só o 1.º frame (estático) — poupa CPU e largura de banda na grade.
  * Imagens estáticas usam o thumbnail gerado pelo servidor quando disponível.
  */
 export default function MediaLibraryThumb({ item, previewUrl, storage, className, draggable = false }) {
   const gif = isGifNameOrUrl(item?.name, previewUrl);
 
-  // GIF: 1.º frame estático via GifFirstFrameThumb (evita N GIFs animando em simultâneo na grelha)
+  // GIF: 1.º frame estático via GifFirstFrameThumb (evita N GIFs animando em simultâneo na grade)
   if (gif) {
     return (
       <GifFirstFrameThumb

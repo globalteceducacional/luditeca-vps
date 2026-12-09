@@ -138,7 +138,7 @@ export default function NewBookLegacy() {
                   <h2 className="h4 mb-2">Capítulos</h2>
                   <p className="text-muted small mb-4">
                     Cada capítulo gera uma primeira página vazia. Se importar PPTX no passo seguinte, as páginas do
-                    ficheiro passam à frente desta estrutura.
+                    arquivo passam à frente desta estrutura.
                   </p>
                   {w.chapterTitles.map((ch, i) => (
                     <div key={`ch-row-${i}`} className="d-flex align-items-start gap-2 mb-2">
@@ -196,7 +196,7 @@ export default function NewBookLegacy() {
                       className="d-inline-flex align-items-center"
                     >
                       <FiUpload className="mr-2" />
-                      {w.importingPptx ? 'A importar…' : 'Selecionar PPTX'}
+                      {w.importingPptx ? 'Importando…' : 'Selecionar PPTX'}
                     </LuditecaButton>
                     <input
                       type="file"
@@ -220,7 +220,7 @@ export default function NewBookLegacy() {
                 </LuditecaButton>
                 {w.step < 3 ? (
                   <LuditecaButton type="submit" variant="primary">
-                    Seguinte
+                    Próximo
                   </LuditecaButton>
                 ) : (
                   <LuditecaButton
@@ -228,7 +228,7 @@ export default function NewBookLegacy() {
                     variant="success"
                     disabled={w.loading}
                     loading={w.loading}
-                    loadingLabel="A criar…"
+                    loadingLabel="Criando…"
                   >
                     Criar livro e abrir editor
                   </LuditecaButton>

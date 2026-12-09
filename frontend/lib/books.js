@@ -52,7 +52,10 @@ export const getBooks = async (params = {}) => {
 export const searchBooks = async (params = {}) => {
   try {
     const q = new URLSearchParams();
-    const keys = ['q', 'character', 'collection', 'keyword', 'level', 'limit', 'offset'];
+    const keys = [
+      'q', 'character', 'collection', 'keyword', 'level', 'type', 'status', 'sort',
+      'author_id', 'category_id', 'limit', 'offset',
+    ];
     for (const k of keys) {
       const v = params[k];
       if (v != null && String(v).trim() !== '') q.set(k, String(v).trim());
@@ -64,6 +67,7 @@ export const searchBooks = async (params = {}) => {
       total: row?.total ?? 0,
       limit: row?.limit,
       skip: row?.skip,
+      statusCounts: row?.status_counts ?? null,
       error: null,
     };
   } catch (e) {
@@ -170,7 +174,7 @@ export const updateBook = async (id, bookData) => {
     // (`bodyLimit` em server.ts) e responde comprimido (@fastify/compress).
     // Acima de 5 MB emitimos um warn em dev para flaggar livros que provavelmente
     // beneficiam da migração para `book_pages`/`book_page_nodes` (Issue 05,
-    // Sprint 4). Não bloqueamos: o utilizador final não deve perder trabalho.
+    // Sprint 4). Não bloqueamos: o usuário final não deve perder trabalho.
     if (typeof window !== 'undefined') {
       const dataSize = new Blob([JSON.stringify(sanitizedData)]).size;
       if (dataSize > 5 * 1024 * 1024) {

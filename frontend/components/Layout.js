@@ -26,7 +26,7 @@ export default function Layout({ children }) {
       <div className="luditeca-auth-loading">
         <div className="luditeca-auth-loading-brand">Luditeca</div>
         <Spinner color="primary" style={{ width: '2.75rem', height: '2.75rem' }} />
-        <p className="text-muted small mt-3 mb-0">A preparar o painel…</p>
+        <p className="text-muted small mt-3 mb-0">Preparando o painel…</p>
       </div>
     );
   }

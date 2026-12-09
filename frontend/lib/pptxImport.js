@@ -130,7 +130,7 @@ function runImportXhr({ accessToken, formData, jsonBody, onProgress, timeoutMs }
 }
 
 /**
- * Importa PPTX via API (multipart). O ficheiro é enviado para luditeca-back.
+ * Importa PPTX via API (multipart). O arquivo é enviado para luditeca-back.
  */
 export function importPptxForBook({ bookId, userId, file, onProgress }) {
   if (!bookId) {

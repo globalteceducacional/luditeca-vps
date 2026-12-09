@@ -8,8 +8,12 @@ import { requireAuth } from '../plugins/auth.js';
 export async function registerCategoryRoutes(app: FastifyInstance) {
   // Leitura (necessário no fluxo de criar/editar livros): admin + editor
   app.get('/categories', { preHandler: requireAuth }, async (_request, reply) => {
-    const rows = await prisma.category.findMany({ orderBy: { name: 'asc' } });
-    return reply.send(jsonSafe(rows));
+    const rows = await prisma.category.findMany({
+      orderBy: { name: 'asc' },
+      include: { _count: { select: { books: true } } },
+    });
+    // `book_count`: nº de livros ligados (lista do CMS mostra e filtra por ele).
+    return reply.send(jsonSafe(rows.map(({ _count, ...r }) => ({ ...r, book_count: _count.books }))));
   });
 
   app.get<{ Params: { id: string } }>(

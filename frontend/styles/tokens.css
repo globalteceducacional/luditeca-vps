@@ -39,7 +39,17 @@
   --luditeca-border-strong: #cbd5e1;
   --luditeca-text: #0f172a;
   --luditeca-text-secondary: #475569;
-  --luditeca-text-muted: #64748b;
+  --luditeca-text-muted: #5b6a80;
+
+  /* Texto com contraste AA (≥ 4,5:1) sobre superfície e fundo sutil */
+  --luditeca-link: #4338ca;
+  --luditeca-success-text: #047857;
+  --luditeca-warning-text: #92400e;
+  --luditeca-danger-text: #b91c1c;
+  --luditeca-info-text: #0369a1;
+  /* Fundo de botão sólido com texto branco (≥ 4,5:1) */
+  --luditeca-btn-primary: #4f46e5;
+  --luditeca-btn-primary-hover: #4338ca;
 
   /* Semântica */
   --luditeca-success: #10b981;
@@ -104,13 +114,21 @@ html[data-luditeca-theme='dark'] {
   --luditeca-app-accent-soft: #2e1065;
 
   --luditeca-bg: #0f172a;
-  --luditeca-bg-subtle: #1e293b;
+  --luditeca-bg-subtle: #273548;
   --luditeca-surface: #1e293b;
   --luditeca-border: #334155;
   --luditeca-border-strong: #475569;
   --luditeca-text: #f1f5f9;
   --luditeca-text-secondary: #cbd5e1;
   --luditeca-text-muted: #94a3b8;
+
+  --luditeca-link: #a5b4fc;
+  --luditeca-success-text: #6ee7b7;
+  --luditeca-warning-text: #fcd34d;
+  --luditeca-danger-text: #fca5a5;
+  --luditeca-info-text: #7dd3fc;
+  --luditeca-btn-primary: #4f46e5;
+  --luditeca-btn-primary-hover: #4338ca;
 
   --luditeca-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
   --luditeca-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);

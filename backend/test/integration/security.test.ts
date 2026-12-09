@@ -181,3 +181,59 @@ describe('CORS', () => {
     expect(res.headers['access-control-allow-origin']).toBeUndefined();
   });
 });
+
+describe('papel de administrador (PATCH /users/:id)', () => {
+  it('admin não pode remover o próprio acesso de administrador', async () => {
+    const admin = await createUser('admin');
+    await createUser('admin'); // existe outro admin: o bloqueio é por ser o próprio
+    const res = await app.inject({
+      method: 'PATCH',
+      url: `/users/${admin.user.id}`,
+      headers: bearer(admin.token),
+      payload: { role: 'editor' },
+    });
+    expect(res.statusCode).toBe(400);
+    const after = await prisma.user.findUnique({ where: { id: admin.user.id } });
+    expect(after?.role).toBe('admin');
+  });
+
+  it('admin pode rebaixar outro admin quando continua a haver um', async () => {
+    const admin = await createUser('admin');
+    const other = await createUser('admin');
+    const res = await app.inject({
+      method: 'PATCH',
+      url: `/users/${other.user.id}`,
+      headers: bearer(admin.token),
+      payload: { role: 'editor' },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().role).toBe('editor');
+  });
+
+  it('não deixa o sistema sem nenhum administrador', async () => {
+    // Token de admin cujo utilizador já não é admin na base (ex.: rebaixado noutra sessão).
+    const caller = await createUser('admin');
+    const lastAdmin = await createUser('admin');
+    await prisma.user.update({ where: { id: caller.user.id }, data: { role: 'editor' } });
+    const res = await app.inject({
+      method: 'PATCH',
+      url: `/users/${lastAdmin.user.id}`,
+      headers: bearer(caller.token),
+      payload: { role: 'aluno' },
+    });
+    expect(res.statusCode).toBe(400);
+    const after = await prisma.user.findUnique({ where: { id: lastAdmin.user.id } });
+    expect(after?.role).toBe('admin');
+  });
+
+  it('utilizador inexistente → 404', async () => {
+    const admin = await createUser('admin');
+    const res = await app.inject({
+      method: 'PATCH',
+      url: '/users/00000000-0000-0000-0000-000000000000',
+      headers: bearer(admin.token),
+      payload: { name: 'x' },
+    });
+    expect(res.statusCode).toBe(404);
+  });
+});

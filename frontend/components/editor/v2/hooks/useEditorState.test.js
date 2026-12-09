@@ -164,7 +164,7 @@ describe('useEditorState', () => {
 
     // Faz 90 alterações sucessivas — só as últimas 80 devem caber.
     for (let i = 0; i < 90; i++) {
-      // act síncrono pequeno: cada chamada actualiza o estado e empurra entry.
+      // act síncrono pequeno: cada chamada atualiza o estado e empurra entry.
       act(() => result.current.patchNode('n1', { props: { text: `v${i}` } }));
     }
     expect(result.current.historyRef.current.undo.length).toBeLessThanOrEqual(80);

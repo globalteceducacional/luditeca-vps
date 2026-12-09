@@ -95,7 +95,7 @@ export default function MediaEditModal({
         {/* Rename */}
         <div className="border-b border-slate-800 px-5 py-4">
           <SectionCard>
-            <SectionTitle>Nome do ficheiro</SectionTitle>
+            <SectionTitle>Nome do arquivo</SectionTitle>
             <div className="flex gap-2">
               <input
                 type="text"
@@ -114,7 +114,7 @@ export default function MediaEditModal({
               </button>
             </div>
             <p className="mt-2 text-[10px] leading-relaxed text-slate-600">
-              A extensão é mantida. Use <strong className="text-slate-400">Guardar e fechar</strong> para gravar e sair.
+              A extensão é mantida. Use <strong className="text-slate-400">Salvar e fechar</strong> para gravar e sair.
             </p>
           </SectionCard>
         </div>
@@ -152,7 +152,7 @@ export default function MediaEditModal({
               disabled={saveDisabled}
             >
               <FiSave size={13} />
-              Guardar e fechar
+              Salvar e fechar
             </button>
           </div>
         </div>

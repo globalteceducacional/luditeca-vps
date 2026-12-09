@@ -101,7 +101,7 @@ export default function AppBookDetailPage() {
 
   return (
     <AppShell title={book?.title || 'Livro'} backHref="/app/library">
-      {loading && <p className="text-luditeca-body">A carregar…</p>}
+      {loading && <p className="text-luditeca-body">Carregando…</p>}
       {error && (
         <p className="text-red-600 bg-red-50 border border-red-100 rounded-lg p-3">{error}</p>
       )}

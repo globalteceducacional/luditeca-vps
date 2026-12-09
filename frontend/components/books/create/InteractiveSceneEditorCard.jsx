@@ -229,7 +229,7 @@ function InteractiveSceneEditorCard({
 
       {!scene.is_ending && destOptions.length === 0 ? (
         <p className="small text-muted mb-2">
-          Adiciona outra página (+ página) para definir destinos nas escolhas.
+          Adicione outra página para ter destinos.
         </p>
       ) : null}
 

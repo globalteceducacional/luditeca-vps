@@ -12,7 +12,11 @@ export function normalizeBook(b) {
     title: b.title,
     author: b.author,
     description: b.description,
-    cover_image: b.coverImage ?? null,
+    cover_image: b.coverImage ?? b.cover_image ?? null,
+    /** Miniatura 400×300 gerada no upload (listagens); null em capas antigas. */
+    cover_thumb_url: b.cover_thumb_url ?? null,
+    page_count: typeof b.page_count === 'number' ? b.page_count : null,
+    last_edit: b.last_edit ?? null,
     pages: b.pages,
     pages_v2: b.pagesV2 ?? b.pages_v2 ?? null,
     needs_migration: Boolean(b.needsMigration),
@@ -46,6 +50,7 @@ export function normalizeAuthor(a) {
     bio: a.bio,
     photo_url: a.photoUrl ?? null,
     created_at: a.createdAt,
+    book_count: typeof a.book_count === 'number' ? a.book_count : null,
   };
 }
 
@@ -56,5 +61,6 @@ export function normalizeCategory(c) {
     name: c.name,
     image_url: c.imageUrl ?? null,
     created_at: c.createdAt,
+    book_count: typeof c.book_count === 'number' ? c.book_count : null,
   };
 }

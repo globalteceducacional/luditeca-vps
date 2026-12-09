@@ -51,7 +51,7 @@ export function peelBookMediaSegments(segments) {
 }
 
 /**
- * Extrai bucket + filePath de URL absoluta, `/media/...` ou caminho relativo guardado no livro.
+ * Extrai bucket + filePath de URL absoluta, `/media/...` ou caminho relativo salvo no livro.
  */
 export function parseBookMediaStorage(raw, defaultBucket = BOOK_MEDIA_BUCKETS.pages) {
   const s = String(raw || '').trim();

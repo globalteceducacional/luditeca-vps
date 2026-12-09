@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import Head from 'next/head';
-import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { Media, Spinner, Table } from 'reactstrap';
+import { Media, Table } from 'reactstrap';
 import Layout from '../../../components/Layout';
+import { TableRowsSkeleton } from '../../../components/argon/LuditecaSkeleton';
 import ArgonEmptyState from '../../../components/argon/ArgonEmptyState';
 import ArgonCmsShell, { ArgonTableCard } from '../../../components/argon/ArgonCmsShell';
 import { LuditecaAlert, LuditecaButton } from '../../../components/argon/luditeca';
+import useConfirmDialog from '../../../components/argon/useConfirmDialog';
 import { useAuth } from '../../../contexts/auth';
 import {
   deleteLibrasLesson,
@@ -55,8 +56,16 @@ export default function AdminLibrasPage() {
     }
   };
 
+  const { confirm, confirmDialog } = useConfirmDialog();
+
   const handleDelete = async (id) => {
-    if (!window.confirm('Excluir esta lição?')) return;
+    const ok = await confirm({
+      title: 'Excluir esta lição?',
+      message: 'Esta ação não pode ser desfeita.',
+      confirmLabel: 'Excluir',
+      danger: true,
+    });
+    if (!ok) return;
     const { error: err } = await deleteLibrasLesson(id);
     if (err) setError(err.message);
     else await load();
@@ -66,21 +75,16 @@ export default function AdminLibrasPage() {
 
   return (
     <Layout>
+      {confirmDialog}
       <Head>
-        <title>LIBRAS | Admin</title>
+        <title>Libras | Luditeca</title>
       </Head>
       <ArgonCmsShell
         contentConstrained
-        title="Lições LIBRAS"
-        subtitle="Ordene e edite o conteúdo de LIBRAS na app."
+        title="Libras"
         actionLabel="Nova lição"
         actionIcon="ni ni-fat-add"
         onAction={() => router.push('/admin/libras/new/edit')}
-        headerExtra={
-          <LuditecaButton variant="link" size="sm" tag={Link} href="/admin" className="p-0">
-            ← Hub admin
-          </LuditecaButton>
-        }
         loading={loading && rows.length === 0}
         loadingVariant="table"
         loadingLabel="Lições"
@@ -88,9 +92,9 @@ export default function AdminLibrasPage() {
         {error ? <LuditecaAlert color="danger">{error}</LuditecaAlert> : null}
         <ArgonTableCard title="Lições">
           {loading ? (
-            <div className="text-center py-4">
-              <Spinner color="primary" />
-            </div>
+            <Table className="align-items-center table-flush mb-0">
+              <TableRowsSkeleton rows={5} cols={5} />
+            </Table>
           ) : (
             <Table className="align-items-center table-flush" responsive>
               <thead className="thead-light">
@@ -110,7 +114,6 @@ export default function AdminLibrasPage() {
                         icon="ni ni-app"
                         iconShape="info"
                         title="Nenhuma lição LIBRAS"
-                        description="Adicione lições com vídeo e imagens para a app."
                         primaryLabel="Nova lição"
                         primaryHref="/admin/libras/new/edit"
                       />

@@ -15,9 +15,10 @@ export function getBookPublishChecklist(bookType, form) {
   };
 
   add('title', 'Título do livro', Boolean(String(f.title || '').trim()), true, 0);
-  add('cover', 'Capa (recomendado)', Boolean(String(f.cover_image || '').trim()), false, 0);
-  add('author', 'Autor (recomendado)', Boolean(String(f.author_id || '').trim()), false, 0);
-  add('category', 'Categoria (recomendado)', Boolean(String(f.category_id || '').trim()), false, 0);
+  add('description', 'Descrição', Boolean(String(f.description || '').trim()), false, 0);
+  add('cover', 'Capa', Boolean(String(f.cover_image || '').trim()), false, 0);
+  add('author', 'Autor', Boolean(String(f.author_id || '').trim()), false, 0);
+  add('category', 'Categoria', Boolean(String(f.category_id || '').trim()), false, 0);
 
   if (bookType === 'animated') {
     const pages = Array.isArray(f.pages) ? f.pages : [];
@@ -47,7 +48,7 @@ export function getBookPublishChecklist(bookType, form) {
     const withImage = scenes.filter((s) => String(s?.image_url || '').trim());
     add(
       'scene_images',
-      'Imagens nas cenas (recomendado)',
+      'Imagens nas cenas',
       withImage.length === scenes.length,
       false,
       1,
@@ -70,8 +71,8 @@ export function getBookPublishChecklist(bookType, form) {
     const hasPdf = Boolean(String(f.pdf_url || '').trim());
     const hasEpub = Boolean(String(f.epub_url || '').trim());
     add('file', 'PDF ou EPUB carregado', hasPdf || hasEpub, true, 1);
-    add('pdf', 'Ficheiro PDF (opcional se tiver EPUB)', hasPdf, false, 1);
-    add('epub', 'Ficheiro EPUB (opcional se tiver PDF)', hasEpub, false, 1);
+    add('pdf', 'Arquivo PDF (opcional se tiver EPUB)', hasPdf, false, 1);
+    add('epub', 'Arquivo EPUB (opcional se tiver PDF)', hasEpub, false, 1);
   }
 
   const requiredPending = items.filter((i) => i.required && !i.done);

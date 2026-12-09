@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import Head from 'next/head';
-import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { toast } from 'react-hot-toast';
-import { Badge, Form, Media, Spinner, Table } from 'reactstrap';
+import { Badge, Form, Media, Table } from 'reactstrap';
 import AdminImageUploadField from '../../../components/admin/AdminImageUploadField';
 import Layout from '../../../components/Layout';
+import { TableRowsSkeleton } from '../../../components/argon/LuditecaSkeleton';
 import ArgonEmptyState from '../../../components/argon/ArgonEmptyState';
 import ArgonCmsShell, { ArgonTableCard } from '../../../components/argon/ArgonCmsShell';
 import { LuditecaAlert, LuditecaButton, LuditecaInput } from '../../../components/argon/luditeca';
 import ArgonFormCard from '../../../components/argon/ArgonFormCard';
+import useConfirmDialog from '../../../components/argon/useConfirmDialog';
 import { useAuth } from '../../../contexts/auth';
 import {
   createColoringPage,
@@ -101,7 +102,20 @@ export default function AdminColoringPage() {
     await load();
   };
 
+  const { confirm, confirmDialog } = useConfirmDialog();
+
   const togglePublish = async (row) => {
+    if (
+      row.is_published &&
+      !(await confirm({
+        title: 'Remover da app?',
+        message: `«${row.title || 'Sem título'}» deixa de aparecer para os alunos na app.`,
+        confirmLabel: 'Remover da app',
+        danger: true,
+      }))
+    ) {
+      return;
+    }
     const { error: err } = await updateColoringPage(row.id, {
       is_published: !row.is_published,
     });
@@ -110,7 +124,13 @@ export default function AdminColoringPage() {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Excluir esta pintura?')) return;
+    const ok = await confirm({
+      title: 'Excluir esta pintura?',
+      message: 'Esta ação não pode ser desfeita.',
+      confirmLabel: 'Excluir',
+      danger: true,
+    });
+    if (!ok) return;
     const { error: err } = await deleteColoringPage(id);
     if (err) setError(err.message);
     else await load();
@@ -120,22 +140,17 @@ export default function AdminColoringPage() {
 
   return (
     <Layout>
+      {confirmDialog}
       <Head>
-        <title>Pinturas | Admin</title>
+        <title>Pinturas | Luditeca</title>
       </Head>
       <ArgonCmsShell
         contentConstrained
         title="Pinturas"
-        subtitle="Gestão de páginas para colorir na app infantil."
         actionLabel="Nova"
         actionIcon="ni ni-fat-add"
         onAction={openCreate}
         actionDisabled={formOpen}
-        headerExtra={
-          <LuditecaButton variant="link" size="sm" tag={Link} href="/admin" className="p-0">
-            ← Hub admin
-          </LuditecaButton>
-        }
         loading={loading && rows.length === 0}
         loadingVariant="table"
         loadingLabel="Pinturas"
@@ -169,7 +184,7 @@ export default function AdminColoringPage() {
                 onChange={(e) => setForm((f) => ({ ...f, svg_type: e.target.value }))}
               />
               <LuditecaButton variant="primary" type="submit" disabled={saving} loading={saving} className="mr-2">
-                {editingId ? 'Guardar' : 'Criar'}
+                {editingId ? 'Salvar' : 'Criar'}
               </LuditecaButton>
               <LuditecaButton variant="outline" type="button" onClick={closeForm}>
                 Cancelar
@@ -177,17 +192,17 @@ export default function AdminColoringPage() {
             </Form>
           </ArgonFormCard>
         ) : null}
-        <ArgonTableCard title="Registos">
+        <ArgonTableCard title="Registros">
           {loading ? (
-            <div className="text-center py-4">
-              <Spinner color="primary" />
-            </div>
+            <Table className="align-items-center table-flush mb-0">
+              <TableRowsSkeleton rows={5} cols={4} />
+            </Table>
           ) : (
             <Table className="align-items-center table-flush" responsive>
               <thead className="thead-light">
                 <tr>
                   <th>Pintura</th>
-                  <th>Estado</th>
+                  <th>Status</th>
                   <th className="text-right">Ações</th>
                 </tr>
               </thead>
@@ -200,7 +215,6 @@ export default function AdminColoringPage() {
                         icon="ni ni-image"
                         iconShape="info"
                         title="Nenhuma pintura"
-                        description="Adicione páginas para colorir com imagem ou SVG."
                         primaryLabel="Nova pintura"
                         onPrimary={openCreate}
                       />

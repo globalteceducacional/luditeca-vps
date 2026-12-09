@@ -11,8 +11,8 @@ export default function DigitalBookEditor({ form, onChange, onUpload, uploading 
   return (
     <>
       <p className="text-muted small mb-3">
-        Pode guardar como rascunho e enviar PDF ou EPUB depois. Para publicar na app, é necessário
-        pelo menos um ficheiro.
+        Pode salvar como rascunho e enviar PDF ou EPUB depois. Para publicar na app, é necessário
+        pelo menos um arquivo.
       </p>
       <LuditecaInput
         label="PDF"
@@ -39,9 +39,6 @@ export default function DigitalBookEditor({ form, onChange, onUpload, uploading 
         }}
       />
       <DigitalAssetPreview pdfUrl={form.pdf_url} epubUrl={form.epub_url} />
-      <p className="small text-muted mb-0">
-        Envie pelo menos um formato. A capa e metadados ficam na secção acima.
-      </p>
     </>
   );
 }

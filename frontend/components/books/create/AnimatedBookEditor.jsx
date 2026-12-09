@@ -27,7 +27,7 @@ export default function AnimatedBookEditor({ form, onChange, onUpload, uploading
       const url = await onUpload(file, 'pages', 'book-animated', {
         current: i + 1,
         total,
-        label: `A enviar ficheiro ${i + 1} de ${total}…`,
+        label: `Enviando arquivo ${i + 1} de ${total}…`,
       });
       next.push({
         ...emptyAnimatedPage(next.length + 1),
@@ -67,7 +67,7 @@ export default function AnimatedBookEditor({ form, onChange, onUpload, uploading
     const url = await onUpload(file, 'pages', 'book-animated', {
       current: 1,
       total: 1,
-      label: `A enviar imagem do bloco ${idx + 1}…`,
+      label: `Enviando imagem do bloco ${idx + 1}…`,
     });
     const next = timeline.map((p, i) =>
       i === idx ? { ...p, image_url: url, is_gif: file.type === 'image/gif' } : p,
@@ -93,7 +93,6 @@ export default function AnimatedBookEditor({ form, onChange, onUpload, uploading
         multiple
         onChange={handleMultiUpload}
         disabled={uploading}
-        hint="Adiciona páginas no fim da lista. Em cada página pode usar «Quiz após esta página» ou as setas para reordenar."
       />
       {uploading && uploadProgress ? (
         <div className="mt-2 mb-3">

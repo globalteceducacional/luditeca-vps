@@ -26,11 +26,11 @@ function ResetPasswordPage() {
     e.preventDefault();
     setError(null);
     if (password.length < 6) {
-      setError('A nova palavra-passe deve ter pelo menos 6 caracteres.');
+      setError('A nova senha deve ter pelo menos 6 caracteres.');
       return;
     }
     if (password !== confirm) {
-      setError('As palavras-passe não coincidem.');
+      setError('As senhas não coincidem.');
       return;
     }
     setLoading(true);
@@ -50,16 +50,11 @@ function ResetPasswordPage() {
   return (
     <>
       <Head>
-        <title>Nova palavra-passe | Luditeca</title>
+        <title>Nova senha | Luditeca</title>
       </Head>
 
       <LuditecaAuthCard
-        title="Definir nova palavra-passe"
-        subtitle={
-          ok
-            ? 'A sua conta está pronta para um novo início de sessão.'
-            : 'Introduza o token recebido e escolha uma palavra-passe segura.'
-        }
+        title="Definir nova senha"
         footer={
           !ok ? (
             <p className="mb-0 text-center">
@@ -73,7 +68,7 @@ function ResetPasswordPage() {
         {ok ? (
           <div className="text-center">
             <LuditecaAlert color="success" className="mb-4">
-              Palavra-passe atualizada com sucesso.
+              Senha atualizada com sucesso.
             </LuditecaAlert>
             <LuditecaButton variant="primary" tag={Link} href="/login" className="w-100" size="lg">
               Ir para o login
@@ -94,10 +89,9 @@ function ResetPasswordPage() {
               onChange={(e) => setToken(e.target.value)}
               required
               disabled={loading}
-              hint="O token vem no email de recuperação ou na consola em desenvolvimento."
             />
             <LuditecaInput
-              label="Nova palavra-passe"
+              label="Nova senha"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -107,7 +101,7 @@ function ResetPasswordPage() {
               autoComplete="new-password"
             />
             <LuditecaInput
-              label="Confirmar palavra-passe"
+              label="Confirmar senha"
               type="password"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
@@ -122,10 +116,10 @@ function ResetPasswordPage() {
               className="w-100"
               size="lg"
               loading={loading}
-              loadingLabel="A guardar…"
+              loadingLabel="Salvando…"
               disabled={loading}
             >
-              Guardar nova palavra-passe
+              Salvar nova senha
             </LuditecaButton>
           </form>
         )}

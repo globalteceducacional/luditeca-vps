@@ -15,3 +15,11 @@ export function isRole(user, allowed) {
   return !!role && allowed.includes(role);
 }
 
+
+/** Nome de cada perfil para mostrar na interface. */
+export const ROLE_LABELS = {
+  admin: 'Administrador',
+  editor: 'Editor',
+  professor: 'Professor',
+  aluno: 'Aluno',
+};

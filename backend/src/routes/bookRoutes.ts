@@ -37,6 +37,14 @@ import {
   validateDigitalBookAssets,
 } from '../lib/bookTypes.js';
 import { BookType } from '@prisma/client';
+import {
+  bookListOrderBy,
+  buildBookListBaseWhere,
+  countBooksByStatus,
+  loadBookCardExtras,
+  parseBookListSort,
+  parseBookListStatus,
+} from '../lib/bookListing.js';
 
 function toBigIntOrNull(v: unknown): bigint | null {
   if (v === null || v === undefined || v === '') return null;
@@ -282,123 +290,58 @@ async function signLegacyPagesMediaUrls(pages: unknown) {
   }
 }
 
-function tokenizeSearchQuery(raw: string): string[] {
-  return String(raw || '')
-    .split(/\s+/)
-    .map((t) => t.trim())
-    .filter((t) => t.length > 0);
-}
-
 export async function registerBookRoutes(app: FastifyInstance) {
+  /**
+   * Listagem do CMS: `GET /books` e `GET /books/search` aceitam os mesmos filtros
+   * (q, type, status, author_id, category_id, character, collection, keyword, level),
+   * ordenação (`sort`) e devolvem `status_counts` para os chips de status.
+   */
+  const listBooks = async (
+    request: { query: Record<string, string | undefined> },
+    reply: { send: (body: unknown) => unknown },
+  ) => {
+    const { limit, skip } = parseLimitOffset(request.query);
+    const baseWhere = buildBookListBaseWhere(request.query);
+    const status = parseBookListStatus(request.query.status);
+    const where: Prisma.BookWhereInput = status
+      ? { AND: [baseWhere, { workflowStatus: status }] }
+      : baseWhere;
+    const sort = parseBookListSort(request.query.sort);
+
+    const [rows, total, statusCounts] = await Promise.all([
+      prisma.book.findMany({
+        where,
+        orderBy: bookListOrderBy(sort),
+        take: limit,
+        skip,
+        select: BOOK_CARD_SELECT,
+      }),
+      prisma.book.count({ where }),
+      countBooksByStatus(baseWhere),
+    ]);
+    const extras = await loadBookCardExtras(rows.map((r) => r.id));
+    const mediaUrlCache = new Map<string, string>();
+    const data = await Promise.all(
+      rows.map(async (r) => {
+        const card = bookCardResponse(r) as Record<string, unknown>;
+        Object.assign(card, extras.get(r.id.toString()) ?? {});
+        return hydrateBookCardUrls(card, mediaUrlCache);
+      }),
+    );
+    return reply.send(jsonSafe({ data, total, limit, skip, sort, status_counts: statusCounts }));
+  };
+
+  // Lista do CMS (inclui rascunhos e quem editou): só admin/editor. A app usa GET /app/books.
   app.get<{ Querystring: Record<string, string | undefined> }>(
     '/books',
-    { preHandler: requireAuth },
-    async (request, reply) => {
-      const { limit, skip } = parseLimitOffset(request.query);
-      const [rows, total] = await Promise.all([
-        prisma.book.findMany({
-          orderBy: { createdAt: 'desc' },
-          take: limit,
-          skip,
-          select: BOOK_CARD_SELECT,
-        }),
-        prisma.book.count(),
-      ]);
-      const mediaUrlCache = new Map<string, string>();
-      const data = await Promise.all(
-        rows.map(async (r) => {
-          const card = bookCardResponse(r) as Record<string, unknown>;
-          return hydrateBookCardUrls(card, mediaUrlCache);
-        }),
-      );
-      return reply.send(
-        jsonSafe({
-          data,
-          total,
-          limit,
-          skip,
-        }),
-      );
-    },
+    { preHandler: requireCmsEditor },
+    listBooks,
   );
 
   app.get<{ Querystring: Record<string, string | undefined> }>(
     '/books/search',
-    { preHandler: requireAuth },
-    async (request, reply) => {
-      const q = typeof request.query.q === 'string' ? request.query.q : '';
-      const character =
-        typeof request.query.character === 'string' ? request.query.character : '';
-      const collection =
-        typeof request.query.collection === 'string' ? request.query.collection : '';
-      const keyword =
-        typeof request.query.keyword === 'string' ? request.query.keyword : '';
-      const level = typeof request.query.level === 'string' ? request.query.level : '';
-
-      const limit = Math.min(100, Math.max(1, parseInt(String(request.query.limit || '50'), 10) || 50));
-      const skip = Math.max(0, parseInt(String(request.query.offset || '0'), 10) || 0);
-
-      const and: Prisma.BookWhereInput[] = [];
-
-      for (const t of tokenizeSearchQuery(q)) {
-        and.push({
-          OR: [
-            { searchIndex: { contains: t, mode: 'insensitive' } },
-            { title: { contains: t, mode: 'insensitive' } },
-          ],
-        });
-      }
-
-      const ch = character.trim();
-      if (ch) {
-        and.push({
-          OR: [{ searchIndex: { contains: ch, mode: 'insensitive' } }],
-        });
-      }
-
-      const col = collection.trim();
-      if (col) {
-        and.push({
-          OR: [
-            { catalogCollection: { contains: col, mode: 'insensitive' } },
-            { searchIndex: { contains: col, mode: 'insensitive' } },
-          ],
-        });
-      }
-
-      const kw = keyword.trim();
-      if (kw) {
-        and.push({
-          OR: [{ searchIndex: { contains: kw, mode: 'insensitive' } }],
-        });
-      }
-
-      const lv = level.trim();
-      if (lv) {
-        and.push({
-          OR: [
-            { catalogLevel: { contains: lv, mode: 'insensitive' } },
-            { searchIndex: { contains: lv, mode: 'insensitive' } },
-          ],
-        });
-      }
-
-      const where: Prisma.BookWhereInput = and.length > 0 ? { AND: and } : {};
-
-      const [rows, total] = await Promise.all([
-        prisma.book.findMany({
-          where,
-          orderBy: { createdAt: 'desc' },
-          skip,
-          take: limit,
-          select: BOOK_CARD_SELECT,
-        }),
-        prisma.book.count({ where }),
-      ]);
-
-      const data = rows.map((r) => bookCardResponse(r));
-      return reply.send(jsonSafe({ data, total, limit, skip }));
-    },
+    { preHandler: requireCmsEditor },
+    listBooks,
   );
 
   app.get<{ Params: { id: string }; Querystring: { view?: string } }>(

@@ -97,7 +97,7 @@ export default function AdminActivityEditPage() {
       toast.error(err.message);
       return;
     }
-    toast.success(isNew ? 'Atividade criada.' : 'Atividade guardada.');
+    toast.success(isNew ? 'Atividade criada.' : 'Atividade salva.');
     router.push('/admin/activities');
   };
 
@@ -106,12 +106,11 @@ export default function AdminActivityEditPage() {
   return (
     <Layout>
       <Head>
-        <title>{isNew ? 'Nova atividade' : 'Editar atividade'} | Admin</title>
+        <title>{isNew ? 'Nova atividade' : 'Editar atividade'} | Luditeca</title>
       </Head>
       <ArgonCmsShell
         contentConstrained
         title={isNew ? 'Nova atividade' : 'Editar atividade'}
-        subtitle="Configure tipo, perguntas e publicação."
         loading={loading}
         headerExtra={
           <LuditecaButton variant="link" size="sm" tag={Link} href="/admin/activities" className="p-0">
@@ -177,7 +176,7 @@ export default function AdminActivityEditPage() {
               onChange={(e) => setForm((f) => ({ ...f, is_published: e.target.checked }))}
             />
             <LuditecaButton variant="primary" type="submit" disabled={saving} loading={saving} block className="mt-4">
-              {isNew ? 'Criar atividade' : 'Guardar'}
+              {isNew ? 'Criar atividade' : 'Salvar'}
             </LuditecaButton>
           </Form>
         </ArgonFormCard>

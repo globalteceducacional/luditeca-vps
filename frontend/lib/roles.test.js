@@ -9,7 +9,7 @@ describe('isRole', () => {
     expect(isRole({ role: 'professor' }, CMS_ROLES)).toBe(false);
   });
 
-  it('recusa utilizador ausente ou sem papel', () => {
+  it('recusa usuário ausente ou sem papel', () => {
     expect(isRole(null, CMS_ROLES)).toBe(false);
     expect(isRole(undefined, APP_ROLES)).toBe(false);
     expect(isRole({}, APP_ROLES)).toBe(false);

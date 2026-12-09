@@ -139,7 +139,7 @@ export default function AppBookReader({ pagesV2 }) {
           onClick={() => setIndex((i) => Math.min(pages.length - 1, i + 1))}
           className="app-btn-nav"
         >
-          Seguinte
+          Próximo
           <FiChevronRight />
         </button>
       </div>

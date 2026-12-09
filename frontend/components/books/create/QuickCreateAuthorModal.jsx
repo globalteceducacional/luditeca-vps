@@ -80,7 +80,7 @@ export default function QuickCreateAuthorModal({ isOpen, toggle, onCreated }) {
           <LuditecaButton variant="outline" type="button" onClick={toggle} disabled={busy}>
             Cancelar
           </LuditecaButton>
-          <LuditecaButton variant="primary" type="submit" form="quick-create-author-form" disabled={busy} loading={saving} loadingLabel="A criar…">
+          <LuditecaButton variant="primary" type="submit" form="quick-create-author-form" disabled={busy} loading={saving} loadingLabel="Criando…">
             Criar e selecionar
           </LuditecaButton>
         </>
@@ -88,9 +88,6 @@ export default function QuickCreateAuthorModal({ isOpen, toggle, onCreated }) {
     >
       <Form id="quick-create-author-form" onSubmit={handleSubmit}>
         {error ? <LuditecaAlert color="danger">{error}</LuditecaAlert> : null}
-        <p className="small text-muted">
-          O autor fica disponível de imediato neste formulário, sem sair do cadastro do livro.
-        </p>
         <LuditecaInput
           label="Nome"
           required
@@ -104,7 +101,7 @@ export default function QuickCreateAuthorModal({ isOpen, toggle, onCreated }) {
           accept="image/*"
           onChange={handlePhotoUpload}
           disabled={busy}
-          hint={uploading ? 'A enviar imagem…' : undefined}
+          hint={uploading ? 'Enviando imagem…' : undefined}
         />
         {photoUrl ? (
           <img

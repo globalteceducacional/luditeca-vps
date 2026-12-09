@@ -18,7 +18,7 @@ function PdfPreview({ pdfUrl }) {
       />
       <p className="small mb-3">
         <a href={src} target="_blank" rel="noopener noreferrer">
-          Abrir PDF em novo separador
+          Abrir PDF em nova aba
         </a>
       </p>
     </>
@@ -36,7 +36,7 @@ export default function DigitalAssetPreview({ pdfUrl, epubUrl }) {
   return (
     <div className="mt-3">
       <Button color="info" outline size="sm" type="button" onClick={() => setOpen((v) => !v)}>
-        {open ? 'Ocultar pré-visualização' : 'Pré-visualizar ficheiros'}
+        {open ? 'Ocultar pré-visualização' : 'Pré-visualizar arquivos'}
       </Button>
       {open ? (
         <div className="mt-3">
@@ -45,12 +45,12 @@ export default function DigitalAssetPreview({ pdfUrl, epubUrl }) {
             <p className="small mb-0">
               <strong>EPUB:</strong>{' '}
               <a href={epubSrc || epubUrl} target="_blank" rel="noopener noreferrer">
-                Abrir ficheiro EPUB
+                Abrir arquivo EPUB
               </a>
             </p>
           ) : null}
           <LuditecaAlert color="light" className="small border mt-2 mb-0">
-            A pré-visualização usa ficheiros em <code>/media</code> na API (
+            A pré-visualização usa arquivos em <code>/media</code> na API (
             <code>localhost:3020</code> em desenvolvimento). Confirme que o backend está a correr.
           </LuditecaAlert>
         </div>

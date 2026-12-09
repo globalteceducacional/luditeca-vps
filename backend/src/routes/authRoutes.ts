@@ -44,7 +44,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     if (process.env.ENABLE_PUBLIC_REGISTER !== 'true') {
       return reply
         .code(403)
-        .send({ error: 'Registo público desativado. Use ENABLE_PUBLIC_REGISTER=true ou crie utilizador com o script.' });
+        .send({ error: 'Cadastro público desativado. Use ENABLE_PUBLIC_REGISTER=true ou crie o usuário com o script.' });
     }
     const body = request.body as { email?: string; password?: string; name?: string };
     const email = String(body?.email || '').trim().toLowerCase();
@@ -55,7 +55,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     }
     const exists = await prisma.user.findUnique({ where: { email } });
     if (exists) {
-      return reply.code(409).send({ error: 'Email já registado.' });
+      return reply.code(409).send({ error: 'Email já cadastrado.' });
     }
     const passwordHash = await hashPassword(password);
     const user = await prisma.user.create({
@@ -236,7 +236,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       where: { id: request.user!.id },
       include: { profile: true },
     });
-    if (!row) return reply.code(404).send({ error: 'Utilizador não encontrado.' });
+    if (!row) return reply.code(404).send({ error: 'Usuário não encontrado.' });
     return reply.send({
       user: {
         id: row.id,
@@ -358,7 +358,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       where: { id: request.user!.id },
       include: { profile: true },
     });
-    if (!row) return reply.code(404).send({ error: 'Utilizador não encontrado.' });
+    if (!row) return reply.code(404).send({ error: 'Usuário não encontrado.' });
 
     return reply.send({
       user: {

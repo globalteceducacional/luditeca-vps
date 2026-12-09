@@ -6,7 +6,7 @@ export default function PanelSkeleton() {
     <div
       className="flex min-h-0 flex-1 animate-pulse flex-col gap-3 p-4"
       role="status"
-      aria-label="A carregar painel"
+      aria-label="Carregando painel"
     >
       <div className="h-3 w-2/3 rounded bg-slate-700" />
       <div className="h-3 w-1/2 rounded bg-slate-700/80" />

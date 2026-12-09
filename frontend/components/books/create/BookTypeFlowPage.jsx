@@ -33,7 +33,7 @@ export default function BookTypeFlowPage({ bookType, bookId = null }) {
         <Head>
           <title>{meta?.title || 'Livro'} | Luditeca CMS</title>
         </Head>
-        <ArgonCmsShell title={meta?.title || 'Livro'} loading loadingLabel="A carregar…" />
+        <ArgonCmsShell title={meta?.title || 'Livro'} loading loadingLabel="Carregando…" />
       </Layout>
     );
   }
@@ -69,8 +69,8 @@ export default function BookTypeFlowPage({ bookType, bookId = null }) {
 
   const overlayActive = flow.saving || (flow.uploading && !flow.uploadProgress);
   const overlayMessage = flow.saving
-    ? 'A guardar no servidor…'
-    : flow.uploadProgress?.label || 'A enviar ficheiros…';
+    ? 'Salvando no servidor…'
+    : flow.uploadProgress?.label || 'Enviando arquivos…';
 
   return (
     <Layout>
@@ -81,7 +81,7 @@ export default function BookTypeFlowPage({ bookType, bookId = null }) {
       </Head>
       <LoadingProgressOverlay
         active={overlayActive}
-        title={flow.saving ? 'A guardar' : 'A enviar'}
+        title={flow.saving ? 'Salvando' : 'Enviando'}
         message={overlayMessage}
         mode={flow.uploadProgress?.total ? 'determinate' : 'indeterminate'}
         percent={
@@ -116,7 +116,7 @@ export default function BookTypeFlowPage({ bookType, bookId = null }) {
         subtitle={
           <>
             <Badge color="primary" className="mr-2">
-              {bookType}
+              {meta.title}
             </Badge>
             {!flow.isEdit ? (
               <>
@@ -134,16 +134,31 @@ export default function BookTypeFlowPage({ bookType, bookId = null }) {
           },
         ]}
         loading={loading}
-        loadingLabel="A carregar formulário…"
+        loadingLabel="Carregando formulário…"
       >
-        <BookTypeFlowSteps currentStep={step} />
-
-        {flow.lastSavedAt ? (
-          <p className="small text-muted text-right mb-2">
-            Guardado automaticamente às{' '}
-            {flow.lastSavedAt.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}
+        <div className="luditeca-flow-header">
+          <BookTypeFlowSteps currentStep={step} />
+          <p className="luditeca-save-state mb-0" role="status" aria-live="polite">
+            {flow.saving ? (
+              <>
+                <i className="fas fa-circle-notch fa-spin mr-1" aria-hidden="true" /> Salvando…
+              </>
+            ) : flow.isDirty ? (
+              <>
+                <span className="luditeca-save-dot is-dirty" aria-hidden="true" /> Alterações não salvas
+              </>
+            ) : flow.lastSavedAt ? (
+              <>
+                <i className="fas fa-check text-success mr-1" aria-hidden="true" /> Salvo às{' '}
+                {flow.lastSavedAt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+              </>
+            ) : flow.isEdit ? (
+              <>
+                <i className="fas fa-check text-success mr-1" aria-hidden="true" /> Tudo salvo
+              </>
+            ) : null}
           </p>
-        ) : null}
+        </div>
 
         {flow.error ? <LuditecaAlert color="danger">{flow.error}</LuditecaAlert> : null}
 
@@ -167,7 +182,7 @@ export default function BookTypeFlowPage({ bookType, bookId = null }) {
 
         {flow.activeBookId && !flow.isPublished ? (
           <LuditecaAlert color="light" className="border mb-3">
-            Rascunho guardado no servidor.
+            Rascunho salvo no servidor.
             {flow.activeBookId ? (
               <>
                 {' '}
@@ -312,15 +327,15 @@ export default function BookTypeFlowPage({ bookType, bookId = null }) {
                   className="mr-2"
                   disabled={flow.saving || flow.uploading}
                   loading={flow.saving}
-                  loadingLabel="A guardar…"
+                  loadingLabel="Salvando…"
                   onClick={() => flow.handleSaveDraft()}
                 >
-                  Guardar rascunho
+                  Salvar rascunho
                 </LuditecaButton>
               ) : null}
               {step < 2 ? (
                 <LuditecaButton variant="primary" type="submit" disabled={flow.uploading}>
-                  Seguinte →
+                  Próximo →
                 </LuditecaButton>
               ) : (
                 <LuditecaButton
@@ -328,20 +343,14 @@ export default function BookTypeFlowPage({ bookType, bookId = null }) {
                   type="submit"
                   disabled={flow.saving || flow.uploading}
                   loading={flow.saving}
-                  loadingLabel="A guardar…"
+                  loadingLabel="Salvando…"
                 >
-                  {flow.isEdit ? 'Guardar alterações' : 'Criar rascunho'}
+                  {flow.isEdit ? 'Salvar alterações' : 'Criar rascunho'}
                 </LuditecaButton>
               )}
             </div>
           </div>
         </Form>
-
-        <p className="small text-muted mt-4 mb-0">
-          Livro com canvas ou PowerPoint?{' '}
-          <Link href="/books/new-wizard">Usar o assistente capítulos/PPTX</Link>
-          {flow.isEdit && bookId && !bookType ? null : null}
-        </p>
       </ArgonCmsShell>
     </Layout>
   );

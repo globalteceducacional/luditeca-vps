@@ -192,5 +192,5 @@ export function validateDigitalBookAssets(
   const epub = parseOptionalUrl(body.epub_url ?? body.epubUrl);
   if (pdf || epub) return { ok: true };
   if (!strict) return { ok: true };
-  return { ok: false, error: 'Envie pelo menos um ficheiro PDF ou EPUB.' };
+  return { ok: false, error: 'Envie pelo menos um arquivo PDF ou EPUB.' };
 }

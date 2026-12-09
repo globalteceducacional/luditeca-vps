@@ -94,7 +94,7 @@ export default function BookCatalogPickers({
       >
         <option value="">{isDark ? '— opcional —' : '— opcional —'}</option>
         {loadingAuthors ? (
-          <option disabled>A carregar…</option>
+          <option disabled>Carregando…</option>
         ) : sortedAuthors.length === 0 ? (
           <option disabled>Nenhum autor</option>
         ) : (
@@ -116,7 +116,7 @@ export default function BookCatalogPickers({
       >
         <option value="">{isDark ? '— opcional —' : '— opcional —'}</option>
         {loadingCategories ? (
-          <option disabled>A carregar…</option>
+          <option disabled>Carregando…</option>
         ) : sortedCategories.length === 0 ? (
           <option disabled>Nenhuma categoria</option>
         ) : (

@@ -91,7 +91,7 @@ const LEFT_PANELS = [
   { id: 'shapes', label: 'Formas', icon: FiSquare },
 ];
 
-/** Igual a ProTimeline.js: o canvas não deve captar dragOver desse arrasto (senão o drop na grelha falha). */
+/** Igual a ProTimeline.js: o canvas não deve captar dragOver desse arrasto (senão o drop na grade falha). */
 const LUDITECA_TIMELINE_DND_MIME = 'application/x-luditeca-timeline-node';
 
 function ensurePagesV2(v2) {
@@ -1043,7 +1043,7 @@ export default function EditBookV2() {
     const { data: savedRow, error } = await updateBook(id, payload);
     setSaving(false);
     if (!error) {
-      toast.success('Projeto guardado.');
+      toast.success('Projeto salvo.');
       setIsModified(false);
       setLastSavedAt(Date.now());
       if (typeof window !== 'undefined') {
@@ -1074,7 +1074,7 @@ export default function EditBookV2() {
         pages: Array.isArray(pagesV2?.pages) ? pagesV2.pages.length : 0,
       });
     } else {
-      toast.error(String(error?.message || 'Não foi possível guardar o projeto.'));
+      toast.error(String(error?.message || 'Não foi possível salvar o projeto.'));
       reportEditorMetric('book.save.error', endEditorMetric(started), {
         pages: Array.isArray(pagesV2?.pages) ? pagesV2.pages.length : 0,
       });
@@ -1298,7 +1298,7 @@ export default function EditBookV2() {
                 <span className="hidden sm:inline">Guias</span>
               </LuditecaButton>
             ) : null}
-            {/* Issue 04 — indicador de estado do save. Prioridade: a guardar > por guardar > guardado. */}
+            {/* Issue 04 — indicador de estado do save. Prioridade: a salvar > por salvar > salvo. */}
             <div
               className="hidden text-xs sm:block"
               role="status"
@@ -1308,7 +1308,7 @@ export default function EditBookV2() {
               {saving ? (
                 <span className="text-amber-300">Guardando…</span>
               ) : isModified ? (
-                <span className="text-slate-500">Alterações por guardar</span>
+                <span className="text-slate-500">Alterações não salvas</span>
               ) : lastSavedAt ? (
                 <span className="text-slate-400">
                   Salvo às{' '}
@@ -1446,10 +1446,9 @@ export default function EditBookV2() {
               />
               <LuditecaInput
                 theme="editor-dark"
-                label="Estado editorial"
+                label="Status"
                 type="select"
                 value={workflowStatus}
-                hint="Rascunho → revisão → publicado → arquivo."
                 onChange={(e) => {
                   setWorkflowStatus(e.target.value);
                   setIsModified(true);
@@ -1464,12 +1463,12 @@ export default function EditBookV2() {
               <div>
                 <span className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-slate-400">Documentos de apoio</span>
                 <p className="mb-2 text-xs text-slate-500">
-                  Anexe PDF ou outros ficheiros como guia (ficam listados aqui; não são inseridos automaticamente nas páginas).
+                  Anexe PDF ou outros arquivos como guia (ficam listados aqui; não são inseridos automaticamente nas páginas).
                 </p>
                 <label className="inline-block cursor-pointer">
                   <LuditecaButton type="button" theme="editor-dark" editorVariant="ghost" tag="span">
                     <FiFileText size={16} />
-                    {uploadingAttachment ? 'A enviar…' : 'Anexar ficheiro'}
+                    {uploadingAttachment ? 'Enviando…' : 'Anexar arquivo'}
                   </LuditecaButton>
                   <input
                     type="file"

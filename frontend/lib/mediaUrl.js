@@ -1,7 +1,7 @@
 import { getApiBaseUrl } from './apiClient';
 
 /**
- * Base pública de ficheiros (`/media`). Usa NEXT_PUBLIC_MEDIA_BASE_URL ou API + /media.
+ * Base pública de arquivos (`/media`). Usa NEXT_PUBLIC_MEDIA_BASE_URL ou API + /media.
  */
 export function getMediaBaseUrl() {
   const explicit = (process.env.NEXT_PUBLIC_MEDIA_BASE_URL || '').replace(/\/$/, '');
@@ -12,7 +12,7 @@ export function getMediaBaseUrl() {
 }
 
 /**
- * URL pública de ficheiro no armazenamento (local `storage/` ou proxy S3).
+ * URL pública de arquivo no armazenamento (local `storage/` ou proxy S3).
  */
 export function getFileUrl(bucket, path) {
   const base = getMediaBaseUrl();

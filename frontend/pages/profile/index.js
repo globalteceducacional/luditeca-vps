@@ -99,7 +99,7 @@ export default function ProfilePage() {
   if (loading || !user) {
     return (
       <Layout>
-        <ArgonCmsShell contentConstrained title="Perfil" loading loadingLabel="A carregar perfil…" />
+        <ArgonCmsShell contentConstrained title="Perfil" loading loadingLabel="Carregando perfil…" />
       </Layout>
     );
   }
@@ -109,7 +109,7 @@ export default function ProfilePage() {
       <Head>
         <title>Meu Perfil | Luditeca</title>
       </Head>
-      <ArgonCmsShell contentConstrained title="Meu Perfil" subtitle="Dados da conta e alteração de senha.">
+      <ArgonCmsShell contentConstrained title="Meu Perfil">
         {message.text ? <LuditecaAlert color={message.type}>{message.text}</LuditecaAlert> : null}
         <Row>
           <Col lg="6" className="mb-4">
@@ -130,7 +130,7 @@ export default function ProfilePage() {
                     accept="image/*"
                     onChange={handleAvatarUpload}
                     disabled={uploadingAvatar}
-                    hint={uploadingAvatar ? 'A enviar…' : undefined}
+                    hint={uploadingAvatar ? 'Enviando…' : undefined}
                     formGroupClassName="mt-3"
                   />
                   {photoPreview ? (
@@ -164,16 +164,15 @@ export default function ProfilePage() {
                     </InputGroupAddon>
                     <Input value={email} disabled />
                   </InputGroup>
-                  <small className="text-muted">O email não pode ser alterado.</small>
                 </div>
                 <LuditecaButton
                   variant="primary"
                   type="submit"
                   block
                   loading={isSaving}
-                  loadingLabel="A guardar…"
+                  loadingLabel="Salvando…"
                 >
-                  Guardar perfil
+                  Salvar perfil
                 </LuditecaButton>
               </Form>
             </ArgonFormCard>
@@ -221,7 +220,6 @@ export default function ProfilePage() {
                 type="select"
                 value={cmsThemeMode}
                 onChange={(e) => setCmsThemeMode(e.target.value)}
-                hint="Claro, escuro ou conforme o sistema. Não afecta a área /app."
               >
                 {Object.entries(CMS_THEME_MODE_LABELS).map(([value, label]) => (
                   <option key={value} value={value}>

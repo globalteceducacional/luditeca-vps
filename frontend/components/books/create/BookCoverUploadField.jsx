@@ -56,7 +56,7 @@ export default function BookCoverUploadField({
             disabled={disabled || uploading}
           >
             <FiUpload size={16} />
-            {uploading ? 'A enviar…' : 'Carregar imagem'}
+            {uploading ? 'Enviando…' : 'Enviar imagem'}
           </LuditecaButton>
           <input
             type="file"

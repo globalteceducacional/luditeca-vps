@@ -204,7 +204,7 @@ export default function ProTimeline({
     }
   }, [currentStep, isPlaying, STEP_WIDTH]);
 
-  /** Grelha (etapas) e cabeçalho numérico partilham o mesmo scroll horizontal */
+  /** Grade (etapas) e cabeçalho numérico compartilham o mesmo scroll horizontal */
   const syncHeaderScrollFromGrid = useCallback((e) => {
     const left = e.target.scrollLeft;
     if (stepHeaderScrollRef.current) stepHeaderScrollRef.current.scrollLeft = left;
@@ -305,16 +305,16 @@ export default function ProTimeline({
               <span className={`text-slate-500 ${compactHeader ? 'text-[10px]' : ''}`}>Etapa</span>
               <span className="text-sm font-bold text-indigo-400">{String(currentStep).padStart(2, '0')}</span>
               <span className="text-slate-600">/</span>
-              <span className="text-slate-400" title="Ultimo indice de etapa na grelha">
+              <span className="text-slate-400" title="Ultimo indice de etapa na grade">
                 {String(maxSteps).padStart(2, '0')}
               </span>
             </div>
             {!compactHeader ? (
               <span className="mt-0.5 block text-[9px] font-sans font-normal normal-case tracking-normal text-slate-500">
-                Clique nos numeros na grelha para mudar a etapa de preview
+                Clique nos numeros na grade para mudar a etapa de preview
               </span>
             ) : (
-              <span className="mt-0.5 block text-[9px] text-slate-500">Toque na grelha para mudar a etapa</span>
+              <span className="mt-0.5 block text-[9px] text-slate-500">Toque na grade para mudar a etapa</span>
             )}
           </div>
         </div>
@@ -325,10 +325,10 @@ export default function ProTimeline({
           <span>Etapas: arraste cada bloco para a coluna em que o elemento deve aparecer</span>
         </div>
         <p className="text-[9px] leading-snug text-slate-500 sm:hidden">
-          Arraste os blocos para mudar a etapa de entrada. Deslize a grelha para ver mais colunas.
+          Arraste os blocos para mudar a etapa de entrada. Deslize a grade para ver mais colunas.
         </p>
       </div>
-      {/* Uma única scroll vertical para trilhas + grelha; cabeçalhos com mesma altura (h-8) para alinhar linhas */}
+      {/* Uma única scroll vertical para trilhas + grade; cabeçalhos com mesma altura (h-8) para alinhar linhas */}
       <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <div className="flex shrink-0 border-b border-slate-700 bg-slate-900">
           <div

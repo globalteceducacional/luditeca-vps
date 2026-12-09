@@ -4,7 +4,7 @@ export const BOOK_CREATION_PATHS = {
     id: 'app-types',
     title: 'Livro para a app infantil',
     description:
-      'História com páginas animadas, escolhas interativas ou PDF/EPUB. Publica na biblioteca da app.',
+      'Animado, interativo ou PDF/EPUB.',
     href: null,
     recommended: true,
   },
@@ -12,7 +12,7 @@ export const BOOK_CREATION_PATHS = {
     id: 'wizard',
     title: 'Livro com editor visual (canvas)',
     description:
-      'Ideal se tens PowerPoint ou queres desenhar páginas no canvas (Konva). Não usa os tipos animado/interativo/digital.',
+      'Para importar PowerPoint ou desenhar páginas no canvas.',
     href: '/books/new-wizard',
     badge: 'PPTX / capítulos',
   },
@@ -38,7 +38,7 @@ export const BOOK_TYPES = [
     id: 'digital',
     title: 'E-book digital',
     description: 'PDF ou EPUB com capa e metadados.',
-    whenToUse: 'Já tens o livro pronto em PDF ou EPUB.',
+    whenToUse: 'Já tem o livro pronto em PDF ou EPUB.',
     icon: '📕',
   },
 ];
@@ -93,7 +93,7 @@ export function getBookEditHref(book) {
   return book?.book_type ? `/books/${id}/edit-flow` : `/books/${id}/edit-v2`;
 }
 
-/** Ordenação numérica por nome de ficheiro (Base44). */
+/** Ordenação numérica por nome de arquivo (Base44). */
 export function sortFilesByNumericName(files) {
   return [...files].sort((a, b) =>
     a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }),

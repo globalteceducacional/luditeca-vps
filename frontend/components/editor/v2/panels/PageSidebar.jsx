@@ -367,9 +367,9 @@ export default function PageSidebar({
         headers: { 'x-book-id': String(bookId) },
       });
       await reloadMedia();
-      toast.success('Ficheiro removido.');
+      toast.success('Arquivo removido.');
     } catch (err) {
-      toast.error(err?.message || 'Não foi possível excluir o ficheiro.');
+      toast.error(err?.message || 'Não foi possível excluir o arquivo.');
     } finally {
       setProcessingPath('');
     }
@@ -391,9 +391,9 @@ export default function PageSidebar({
         headers: { 'x-book-id': String(bookId) },
       });
       await reloadMedia();
-      toast.success('Ficheiro atualizado.');
+      toast.success('Arquivo atualizado.');
     } catch (err) {
-      toast.error(err?.message || 'Não foi possível substituir o ficheiro.');
+      toast.error(err?.message || 'Não foi possível substituir o arquivo.');
     } finally {
       setProcessingPath('');
     }
@@ -437,7 +437,7 @@ export default function PageSidebar({
       return;
     }
     persistEditorMetaForItem(item, (current) => ({ ...current, video: normalized }));
-    toast.success('Configurações de vídeo guardadas.');
+    toast.success('Configurações de vídeo salvas.');
     if (closeAfter) setReplaceTarget(null);
   };
 
@@ -510,7 +510,7 @@ export default function PageSidebar({
     const objectKey = getItemObjectKey(item);
     const legacyPath = typeof item.path === 'string' && item.path.trim() ? item.path.trim() : '';
     if (!objectKey && !legacyPath) {
-      toast.error('Renomear requer um ficheiro válido.');
+      toast.error('Renomear requer um arquivo válido.');
       return false;
     }
     const nextFileName = buildRenamedFileName(item, renameValue);
@@ -538,10 +538,10 @@ export default function PageSidebar({
         fileName: nextFileName,
       });
       await reloadMedia();
-      toast.success('Nome guardado.');
+      toast.success('Nome salvo.');
       return true;
     } catch (err) {
-      toast.error(err?.message || 'Não foi possível renomear o ficheiro.');
+      toast.error(err?.message || 'Não foi possível renomear o arquivo.');
       return false;
     } finally {
       setEditorBusy('');
@@ -1074,7 +1074,7 @@ export default function PageSidebar({
                 saveDisabled={editorBusy === 'crop' || editorBusy === 'rename' || editorBusy === 'adjust'}
                 cancelDisabled={editorBusy === 'crop' || editorBusy === 'rename' || editorBusy === 'adjust'}
                 replaceDisabled={editorBusy === 'rename'}
-                replaceLabel={replaceIsVideo ? 'Escolher novo vídeo…' : 'Substituir ficheiro…'}
+                replaceLabel={replaceIsVideo ? 'Escolher novo vídeo…' : 'Substituir arquivo…'}
                 fileInputRef={replaceFileInputRef}
                 fileAccept={
                   replaceIsVideo

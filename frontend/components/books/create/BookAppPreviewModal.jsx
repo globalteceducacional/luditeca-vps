@@ -58,11 +58,6 @@ export default function BookAppPreviewModal({ open, toggle, bookType, form }) {
           <AppDigitalBookReader pdfUrl={form?.pdf_url} epubUrl={form?.epub_url} />
         ) : null}
       </div>
-
-      <p className="small text-muted mb-0 mt-3">
-        Isto replica o leitor da biblioteca infantil. Rascunhos não publicados podem não aparecer na app
-        real até definir «Publicado».
-      </p>
     </LuditecaModal>
   );
 }

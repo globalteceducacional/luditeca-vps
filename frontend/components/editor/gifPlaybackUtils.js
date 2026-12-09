@@ -15,7 +15,7 @@
  *      controlar velocidade e número de repetições.
  */
 
-/** Ao importar/colocar um GIF no canvas (biblioteca, arrastar da grelha, etc.). */
+/** Ao importar/colocar um GIF no canvas (biblioteca, arrastar da grade, etc.). */
 export const DEFAULT_GIF_NODE_PROPS = Object.freeze({
   gifPlaybackSpeed: 1,
   gifInfiniteLoop: true,
@@ -73,10 +73,10 @@ export function gifHintFromProps(props) {
 /**
  * Quando `true`, usa decodificação frame-a-frame (gifuct-js) num `<canvas>`
  * em vez de `<img>` nativo. Sempre `true` para GIFs: ver nota arquitetural
- * no topo deste ficheiro.
+ * no topo deste arquivo.
  *
  * O parâmetro `props` é mantido na assinatura para futura extensão (e.g.
- * desativar animação por opção do utilizador) sem partir os callers.
+ * desativar animação por opção do usuário) sem partir os callers.
  */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
 export function needsManualGifPlayback(props, isGifNode) {

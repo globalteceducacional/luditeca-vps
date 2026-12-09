@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import { toast } from 'react-hot-toast';
 import { createBook, getBook, updateBook } from '../lib/books';
@@ -9,11 +9,7 @@ import { useAuth } from '../contexts/auth';
 import { CMS_ROLES, isRole } from '../lib/roles';
 import { canonicalBookAssetUrl, normalizeLegacyAssetPath } from '../lib/bookMediaSrc';
 import { normalizeQuizForApi } from '../lib/bookTypes';
-import {
-  isQuizTimelineItem,
-  splitTimelineForApi,
-  timelineFromBook,
-} from '../lib/bookContentTimeline';
+import { isQuizTimelineItem, splitTimelineForApi, timelineFromBook } from '../lib/bookContentTimeline';
 import { emptyAdventurePage } from '../lib/interactiveAdventure';
 import { validateInteractiveScenesClient } from '../lib/interactiveScenes';
 
@@ -27,18 +23,14 @@ export function emptyAnimatedPage(pageNumber = 1) {
   };
 }
 
-export function emptyInteractiveScene(
-  pageId = null,
-  { isFirst = false, isEnding = false, endingType = null } = {},
-) {
+export function emptyInteractiveScene(pageId = null, { isFirst = false, isEnding = false, endingType = null } = {}) {
   const id = Number(pageId) > 0 ? Number(pageId) : 1;
   return emptyAdventurePage(id, { isFirst, isEnding, endingType });
 }
 
 function normalizeFormAssets(formSlice, bookType, userId) {
   if (!userId) return formSlice;
-  const enrich = (raw, bucket) =>
-    normalizeLegacyAssetPath(raw, { userId, root: 'library', bucket });
+  const enrich = (raw, bucket) => normalizeLegacyAssetPath(raw, { userId, root: 'library', bucket });
 
   const next = { ...formSlice };
   if (next.cover_image) next.cover_image = enrich(next.cover_image, 'covers');
@@ -80,11 +72,15 @@ function mapBookToForm(data, bookType, userId = null) {
 }
 
 function isPublishedStatus(status) {
-  return String(status || '').trim().toLowerCase() === 'published';
+  return (
+    String(status || '')
+      .trim()
+      .toLowerCase() === 'published'
+  );
 }
 
 /**
- * Estado partilhado do fluxo por tipo (criar em /books/new/[type], editar em /books/[id]/edit-flow).
+ * Estado compartilhado do fluxo por tipo (criar em /books/new/[type], editar em /books/[id]/edit-flow).
  */
 export function useBookTypeFlow({ bookType, bookId = null }) {
   const router = useRouter();
@@ -95,38 +91,49 @@ export function useBookTypeFlow({ bookType, bookId = null }) {
   const [step, setStep] = useState(0);
   const [lastSavedAt, setLastSavedAt] = useState(null);
   const autosaveSkipRef = useRef(true);
-  const [form, setForm] = useState(() => ({
-    title: '',
-    description: '',
-    age_range: '',
-    author_id: '',
-    category_id: '',
-    cover_image: '',
-    pages:
-      bookType === 'interactive'
-        ? (() => {
-            const page2 = emptyInteractiveScene(2, { isEnding: true, endingType: 'neutral' });
-            const page1 = {
-              ...emptyInteractiveScene(1, { isFirst: true }),
-              choices: [
-                {
-                  label: '',
-                  target_page_id: 2,
-                  target_scene_id: '2',
-                  conditions: null,
-                  effects: null,
-                },
-              ],
-            };
-            return [page1, page2];
-          })()
-        : [],
-    quiz: [],
-    soundtrack_url: '',
-    pdf_url: '',
-    epub_url: '',
-    workflow_status: 'draft',
-  }));
+  /** JSON do formulário na última vez que bateu com o servidor (carregado ou salvo). */
+  const savedSnapshotRef = useRef(null);
+  /** Navegações feitas pelo próprio fluxo (ex.: novo → /edit-flow) não pedem confirmação. */
+  const allowNavRef = useRef(false);
+  const [form, setForm] = useState(() => {
+    const initial = {
+      title: '',
+      description: '',
+      age_range: '',
+      author_id: '',
+      category_id: '',
+      cover_image: '',
+      pages:
+        bookType === 'interactive'
+          ? (() => {
+              const page2 = emptyInteractiveScene(2, {
+                isEnding: true,
+                endingType: 'neutral',
+              });
+              const page1 = {
+                ...emptyInteractiveScene(1, { isFirst: true }),
+                choices: [
+                  {
+                    label: '',
+                    target_page_id: 2,
+                    target_scene_id: '2',
+                    conditions: null,
+                    effects: null,
+                  },
+                ],
+              };
+              return [page1, page2];
+            })()
+          : [],
+      quiz: [],
+      soundtrack_url: '',
+      pdf_url: '',
+      epub_url: '',
+      workflow_status: 'draft',
+    };
+    savedSnapshotRef.current = JSON.stringify(initial);
+    return initial;
+  });
   const [authors, setAuthors] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loadingMeta, setLoadingMeta] = useState(true);
@@ -143,7 +150,9 @@ export function useBookTypeFlow({ bookType, bookId = null }) {
 
   const sortByName = (list) =>
     [...list].sort((a, b) =>
-      String(a.name || '').localeCompare(String(b.name || ''), 'pt', { sensitivity: 'base' }),
+      String(a.name || '').localeCompare(String(b.name || ''), 'pt', {
+        sensitivity: 'base',
+      }),
     );
 
   const onAuthorCreated = useCallback(
@@ -204,7 +213,9 @@ export function useBookTypeFlow({ bookType, bookId = null }) {
     let cancelled = false;
     (async () => {
       setLoadingBook(true);
-      const { data, error: err } = await getBook(activeBookId, { view: 'legacy' });
+      const { data, error: err } = await getBook(activeBookId, {
+        view: 'legacy',
+      });
       if (cancelled) return;
       if (err) {
         setError(err.message);
@@ -216,7 +227,9 @@ export function useBookTypeFlow({ bookType, bookId = null }) {
         setLoadingBook(false);
         return;
       }
-      setForm(mapBookToForm(data, bookType, user?.id));
+      const loaded = mapBookToForm(data, bookType, user?.id);
+      savedSnapshotRef.current = JSON.stringify(loaded);
+      setForm(loaded);
       setLoadingBook(false);
     })();
     return () => {
@@ -225,13 +238,13 @@ export function useBookTypeFlow({ bookType, bookId = null }) {
   }, [activeBookId, bookType]);
 
   const uploadMedia = async (file, bucket, pathPrefix = '', progressOpts = null) => {
-    if (!file) throw new Error('Ficheiro inválido.');
+    if (!file) throw new Error('Arquivo inválido.');
     setUploading(true);
     if (progressOpts) {
       setUploadProgress({
         current: progressOpts.current ?? 0,
         total: progressOpts.total ?? 1,
-        label: progressOpts.label || 'A enviar ficheiros…',
+        label: progressOpts.label || 'Enviando arquivos…',
       });
     }
     try {
@@ -254,9 +267,7 @@ export function useBookTypeFlow({ bookType, bookId = null }) {
   const buildPayload = (workflowStatusOverride) => {
     const wf = workflowStatusOverride ?? (form.workflow_status || 'draft');
     const { pages, quiz } =
-      bookType === 'digital'
-        ? { pages: [], quiz: [] }
-        : splitTimelineForApi(form.pages, bookType);
+      bookType === 'digital' ? { pages: [], quiz: [] } : splitTimelineForApi(form.pages, bookType);
 
     const base = {
       title: form.title.trim(),
@@ -304,13 +315,15 @@ export function useBookTypeFlow({ bookType, bookId = null }) {
 
     if (bookType === 'digital') {
       if (strict && !form.pdf_url && !form.epub_url) {
-        return 'Envie pelo menos um ficheiro PDF ou EPUB para publicar.';
+        return 'Envie pelo menos um arquivo PDF ou EPUB para publicar.';
       }
       return null;
     }
 
     if (bookType === 'interactive') {
-      const check = validateInteractiveScenesClient(form.pages, { requireContent: strict });
+      const check = validateInteractiveScenesClient(form.pages, {
+        requireContent: strict,
+      });
       if (!check.ok) return check.error;
       if (strict) {
         const list = Array.isArray(form.pages) ? form.pages : [];
@@ -381,7 +394,7 @@ export function useBookTypeFlow({ bookType, bookId = null }) {
         patchForm({ workflow_status: 'published' });
         toast.success('Livro publicado na app.');
       } else {
-        toast.success(targetId ? 'Alterações guardadas.' : 'Rascunho criado.');
+        toast.success(targetId ? 'Alterações salvas.' : 'Rascunho criado.');
       }
     } else if (publishing) {
       patchForm({ workflow_status: 'published' });
@@ -396,7 +409,9 @@ export function useBookTypeFlow({ bookType, bookId = null }) {
     }
 
     if (result.data) {
-      setForm(mapBookToForm(result.data, bookType, user?.id));
+      const saved = mapBookToForm(result.data, bookType, user?.id);
+      savedSnapshotRef.current = JSON.stringify(saved);
+      setForm(saved);
     }
 
     return { ok: true, data: result.data, bookId: newId || targetId };
@@ -429,6 +444,7 @@ export function useBookTypeFlow({ bookType, bookId = null }) {
     }
     const res = await persist({ publishing: false });
     if (res?.ok && res.bookId && !bookId) {
+      allowNavRef.current = true;
       router.replace(`/books/${res.bookId}/edit-flow?step=${step}`);
     }
   };
@@ -442,7 +458,10 @@ export function useBookTypeFlow({ bookType, bookId = null }) {
       setPublishModalOpen(false);
       return;
     }
-    const res = await persist({ publishing: true, workflowStatus: 'published' });
+    const res = await persist({
+      publishing: true,
+      workflowStatus: 'published',
+    });
     if (res.ok) setPublishModalOpen(false);
   };
 
@@ -460,6 +479,7 @@ export function useBookTypeFlow({ bookType, bookId = null }) {
       if (!res.ok) return;
       const id = res.bookId || activeBookId;
       if (id && !activeBookId) {
+        allowNavRef.current = true;
         router.replace(`/books/${id}/edit-flow?step=${next}`);
         return;
       }
@@ -468,7 +488,10 @@ export function useBookTypeFlow({ bookType, bookId = null }) {
     setStep(next);
     if (activeBookId) {
       router.replace(
-        { pathname: `/books/${activeBookId}/edit-flow`, query: { step: String(next) } },
+        {
+          pathname: `/books/${activeBookId}/edit-flow`,
+          query: { step: String(next) },
+        },
         undefined,
         { shallow: true },
       );
@@ -481,16 +504,56 @@ export function useBookTypeFlow({ bookType, bookId = null }) {
     setStep(prev);
     if (activeBookId) {
       router.replace(
-        { pathname: `/books/${activeBookId}/edit-flow`, query: { step: String(prev) } },
+        {
+          pathname: `/books/${activeBookId}/edit-flow`,
+          query: { step: String(prev) },
+        },
         undefined,
         { shallow: true },
       );
     }
   };
 
+  const isDirty = useMemo(
+    () => !loadingBook && savedSnapshotRef.current != null && JSON.stringify(form) !== savedSnapshotRef.current,
+    // lastSavedAt: o snapshot (ref) muda junto com o save.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [form, loadingBook, lastSavedAt],
+  );
+  const isDirtyRef = useRef(false);
+  isDirtyRef.current = isDirty && !saving;
+
+  // Avisa antes de sair com alterações não salvas (fechar aba ou navegar no CMS).
+  useEffect(() => {
+    const onBeforeUnload = (e) => {
+      if (!isDirtyRef.current) return;
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    const pathOf = (url) => String(url).split(/[?#]/)[0];
+    const onRouteChangeStart = (url) => {
+      if (allowNavRef.current) {
+        allowNavRef.current = false;
+        return;
+      }
+      if (!isDirtyRef.current || pathOf(url) === pathOf(router.asPath)) return;
+      if (window.confirm('Há alterações não salvas neste livro. Sair mesmo assim?')) return;
+      router.events.emit('routeChangeError');
+      // Cancela a navegação do Next (padrão do pages router).
+      throw 'Navegação cancelada: alterações não salvas.';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    router.events.on('routeChangeStart', onRouteChangeStart);
+    return () => {
+      window.removeEventListener('beforeunload', onBeforeUnload);
+      router.events.off('routeChangeStart', onRouteChangeStart);
+    };
+  }, [router]);
+
   return {
     user,
     authLoading,
+    isDirty,
     form,
     patchForm,
     setForm,

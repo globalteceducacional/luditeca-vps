@@ -65,7 +65,7 @@ export default function AdminImageUploadField({
         }`}
       >
         <FiUpload size={16} className="mr-2" />
-        {uploading ? 'A enviar…' : 'Escolher ficheiro'}
+        {uploading ? 'Enviando…' : 'Escolher arquivo'}
         <input type="file" accept="image/*" className="sr-only" disabled={uploading} onChange={handleFile} />
       </label>
 

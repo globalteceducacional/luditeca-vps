@@ -24,7 +24,7 @@ export default function ArgonAuth({ children }) {
           <LuditecaLogo variant="full" size="lg" tone="on-dark" className="luditeca-auth-page__hero-logo" />
           <p className="luditeca-auth-page__eyebrow">Plataforma educativa</p>
           <p className="luditeca-auth-page__brand-lead">
-            Crie, publique e partilhe experiências de leitura com a sua equipa pedagógica.
+            Crie, publique e compartilhe experiências de leitura com a sua equipe pedagógica.
           </p>
           <ul className="luditeca-auth-page__features">
             {AUTH_FEATURES.map((text) => (

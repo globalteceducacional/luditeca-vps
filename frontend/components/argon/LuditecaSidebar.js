@@ -1,11 +1,8 @@
 import { useRouter } from 'next/router';
 import { Nav, Navbar, NavbarBrand, NavItem, NavLink } from 'reactstrap';
-import { useCallback, useState } from 'react';
-
-const SHAPE_FALLBACK = 'default';
+import { useCallback, useEffect, useState } from 'react';
 
 function NavRouteItem({ route, active, onNavigate }) {
-  const shape = route.shape || SHAPE_FALLBACK;
   return (
     <NavItem active={active} className="luditeca-sidenav-item">
       <NavLink
@@ -17,7 +14,7 @@ function NavRouteItem({ route, active, onNavigate }) {
           onNavigate(route.path);
         }}
       >
-        <span className={`icon-shape icon-sm mr-3 icon-shape-${shape}`}>
+        <span className="luditeca-sidenav-icon mr-3" aria-hidden="true">
           <i className={route.icon} />
         </span>
         <span className="nav-link-text">{route.name}</span>
@@ -32,11 +29,14 @@ function NavRouteItem({ route, active, onNavigate }) {
 export default function LuditecaSidebar({
   routes = [],
   groups = null,
-  brandHref = '/books',
+  brandHref = '/admin',
   brandLabel = 'Luditeca',
+  mobileTitle = null,
+  mobileActions = null,
 }) {
   const router = useRouter();
-  const [collapseOpen, setCollapseOpen] = useState(true);
+  // Fechado por padrão: no desktop o Bootstrap mostra o menu sempre (navbar-expand-md).
+  const [collapseOpen, setCollapseOpen] = useState(false);
 
   const closeOnMobile = useCallback(() => {
     if (typeof window !== 'undefined' && window.matchMedia('(max-width: 767.98px)').matches) {
@@ -44,16 +44,19 @@ export default function LuditecaSidebar({
     }
   }, []);
 
+  // Esc fecha o menu aberto no celular.
+  useEffect(() => {
+    if (!collapseOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setCollapseOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [collapseOpen]);
+
   const isActive = (path) => {
-    if (path === '/admin') {
-      if (router.pathname === '/admin') return true;
-      if (!router.pathname.startsWith('/admin/')) return false;
-      return (
-        !router.pathname.startsWith('/admin/users') &&
-        !router.pathname.startsWith('/admin/audit') &&
-        !router.pathname.startsWith('/admin/telemetry')
-      );
-    }
+    // «/admin» é o painel; as subpáginas têm item próprio.
+    if (path === '/admin') return router.pathname === '/admin';
     return router.pathname === path || router.pathname.startsWith(`${path}/`);
   };
 
@@ -78,11 +81,15 @@ export default function LuditecaSidebar({
           className="navbar-toggler"
           type="button"
           onClick={() => setCollapseOpen(!collapseOpen)}
-          aria-label="Menu"
+          aria-label={collapseOpen ? 'Fechar menu' : 'Abrir menu'}
+          aria-expanded={collapseOpen}
+          aria-controls="luditeca-sidenav-collapse"
         >
           <span className="navbar-toggler-icon" />
         </button>
-        <div className="luditeca-sidenav-brand border-bottom pb-3 mb-3">
+        {mobileTitle ? <span className="luditeca-sidenav-mobile-title d-md-none">{mobileTitle}</span> : null}
+        {mobileActions ? <div className="luditeca-sidenav-mobile-actions d-md-none">{mobileActions}</div> : null}
+        <div className="luditeca-sidenav-brand border-bottom pb-3 mb-3 d-none d-md-block">
           <NavbarBrand
             href={brandHref}
             className="pt-0 mr-0"
@@ -95,7 +102,10 @@ export default function LuditecaSidebar({
             <small className="d-block text-muted font-weight-normal mt-1 small">Painel editorial</small>
           </NavbarBrand>
         </div>
-        <div className={`navbar-collapse collapse ${collapseOpen ? 'show' : ''}`.trim()}>
+        <div
+          id="luditeca-sidenav-collapse"
+          className={`navbar-collapse collapse ${collapseOpen ? 'show' : ''}`.trim()}
+        >
           <Nav navbar className="flex-column luditeca-sidenav-nav">
             {navGroups.map((group) => (
               <div key={group.id} className="luditeca-sidenav-group">

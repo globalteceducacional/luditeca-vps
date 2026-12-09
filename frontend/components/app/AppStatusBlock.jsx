@@ -9,7 +9,7 @@ export default function AppStatusBlock({
   loading,
   error,
   empty,
-  emptyMessage = 'Nenhum registo disponível.',
+  emptyMessage = 'Nenhum registro disponível.',
   loadingVariant = 'list',
   skeletonCount = 6,
   children,
@@ -20,7 +20,7 @@ export default function AppStatusBlock({
     }
     return (
       <div className="luditeca-app-status text-center py-4 text-luditeca-muted" role="status">
-        A carregar…
+        Carregando…
       </div>
     );
   }

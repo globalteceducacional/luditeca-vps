@@ -36,10 +36,10 @@ export function BookCatalogCardSkeleton() {
   );
 }
 
-/** Grelha de cartões do catálogo `/books`. */
+/** Grade de cartões do catálogo `/books`. */
 export function BookCatalogGridSkeleton({ count = 8 }) {
   return (
-    <div className="luditeca-skeleton-grid" aria-busy="true" aria-label="A carregar livros">
+    <div className="luditeca-skeleton-grid" aria-busy="true" aria-label="Carregando livros">
       <div className="row">
         {Array.from({ length: count }, (_, i) => (
           <div key={i} className="col-xl-3 col-lg-4 col-md-6 mb-4">
@@ -67,7 +67,7 @@ export function AppListItemSkeleton() {
 
 export function AppListGridSkeleton({ count = 6 }) {
   return (
-    <ul className="luditeca-app-list-grid" aria-busy="true" aria-label="A carregar">
+    <ul className="luditeca-app-list-grid" aria-busy="true" aria-label="Carregando">
       {Array.from({ length: count }, (_, i) => (
         <AppListItemSkeleton key={i} />
       ))}

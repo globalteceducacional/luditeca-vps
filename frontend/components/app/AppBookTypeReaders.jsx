@@ -26,7 +26,7 @@ function SlotNav({ safe, total, slotKind, onPrev, onNext }) {
         {slotKind === 'quiz' ? ' · Quiz' : ''}
       </span>
       <button type="button" disabled={safe >= total - 1} onClick={onNext} className="app-btn-nav">
-        Seguinte
+        Próximo
         <FiChevronRight />
       </button>
     </div>
@@ -358,7 +358,7 @@ export function AppDigitalBookReader({ pdfUrl, epubUrl }) {
   const epub = mediaSrc(epubUrl);
 
   if (!pdf && !epub) {
-    return <p className="text-sm text-luditeca-muted">Nenhum ficheiro PDF ou EPUB disponível.</p>;
+    return <p className="text-sm text-luditeca-muted">Nenhum arquivo PDF ou EPUB disponível.</p>;
   }
 
   return (

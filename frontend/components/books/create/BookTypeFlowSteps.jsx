@@ -1,20 +1,30 @@
-import { Badge } from 'reactstrap';
 import { BOOK_TYPE_FLOW_STEPS } from '../../../lib/bookTypes';
 
+/** Indicador de etapas: número (ou ✓ quando concluída), rótulo legível e linha de progresso. */
 export default function BookTypeFlowSteps({ currentStep }) {
   return (
-    <div className="d-flex flex-wrap justify-content-center mb-4">
-      {BOOK_TYPE_FLOW_STEPS.map((step, i) => (
-        <Badge
-          key={step.id}
-          color={currentStep === i ? 'primary' : currentStep > i ? 'info' : 'secondary'}
-          pill
-          className="mr-2 mb-2 px-3 py-2 font-weight-bold"
-        >
-          <span className="mr-1">{i + 1}</span>
-          {step.label}
-        </Badge>
-      ))}
-    </div>
+    <ol className="luditeca-stepper" aria-label="Etapas">
+      {BOOK_TYPE_FLOW_STEPS.map((step, i) => {
+        const state = currentStep === i ? 'current' : currentStep > i ? 'done' : 'todo';
+        return (
+          <li
+            key={step.id}
+            className={`luditeca-stepper-item is-${state}`}
+            aria-current={state === 'current' ? 'step' : undefined}
+          >
+            <span className="luditeca-stepper-dot" aria-hidden="true">
+              {state === 'done' ? <i className="fas fa-check" /> : i + 1}
+            </span>
+            <span className="luditeca-stepper-label">
+              <span className="sr-only">
+                Etapa {i + 1} de {BOOK_TYPE_FLOW_STEPS.length}
+                {state === 'done' ? ' (concluída)' : ''}:{' '}
+              </span>
+              {step.label}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

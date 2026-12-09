@@ -63,7 +63,7 @@ export default function AnimatedPreviewPanel({ pages = [], soundtrackUrl }) {
               disabled={safe >= sorted.length - 1}
               onClick={() => setIndex((i) => Math.min(sorted.length - 1, i + 1))}
             >
-              Seguinte <FiChevronRight />
+              Próximo <FiChevronRight />
             </Button>
           </div>
         </div>

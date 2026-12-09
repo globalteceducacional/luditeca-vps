@@ -15,7 +15,7 @@ function PasswordToggle({ visible, onToggle }) {
       type="button"
       className="btn btn-link btn-sm luditeca-auth-password-toggle p-0"
       onClick={onToggle}
-      aria-label={visible ? 'Ocultar palavra-passe' : 'Mostrar palavra-passe'}
+      aria-label={visible ? 'Ocultar senha' : 'Mostrar senha'}
     >
       {visible ? <FiEyeOff size={18} aria-hidden /> : <FiEye size={18} aria-hidden />}
     </button>
@@ -45,7 +45,7 @@ function LoginPage() {
         router.push('/books');
       }
     } catch (err) {
-      const fallback = 'Não foi possível iniciar sessão. Verifique o email e a palavra-passe.';
+      const fallback = 'Não foi possível entrar. Verifique o email e a senha.';
       const msg = typeof err?.message === 'string' ? err.message.trim() : '';
       setError(msg && msg !== 'Failed to fetch' ? msg : fallback);
     } finally {
@@ -56,17 +56,16 @@ function LoginPage() {
   return (
     <>
       <Head>
-        <title>Iniciar sessão | Luditeca</title>
+        <title>Entrar | Luditeca</title>
         <meta name="description" content="Acesso à plataforma Luditeca — CMS e app educativa." />
       </Head>
 
       <LuditecaAuthCard
         title="Bem-vindo de volta"
-        subtitle="Utilize o email e a palavra-passe da sua conta."
         footer={
           <p className="mb-0 text-center">
             <Link href="/forgot-password" className="luditeca-auth-link">
-              Esqueceu a palavra-passe?
+              Esqueceu a senha?
             </Link>
           </p>
         }
@@ -92,7 +91,7 @@ function LoginPage() {
           />
 
           <LuditecaInput
-            label="Palavra-passe"
+            label="Senha"
             type={showPassword ? 'text' : 'password'}
             name="password"
             autoComplete="current-password"
@@ -115,7 +114,7 @@ function LoginPage() {
             className="w-100 mt-2"
             size="lg"
             loading={loading}
-            loadingLabel="A iniciar sessão…"
+            loadingLabel="Entrando…"
             disabled={loading}
           >
             Entrar

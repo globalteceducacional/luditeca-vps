@@ -161,7 +161,7 @@ export default function AudioLibraryPickModal({
               <h2 id="audio-pick-modal-title" className="text-sm font-bold text-slate-100">
                 Escolher áudio na biblioteca
               </h2>
-              <p className="text-[11px] text-slate-400">Reproduza cada ficheiro e confirme para vincular.</p>
+              <p className="text-[11px] text-slate-400">Reproduza cada arquivo e confirme para vincular.</p>
             </div>
           </div>
           <button
@@ -182,7 +182,7 @@ export default function AudioLibraryPickModal({
           ) : null}
 
           {loading ? (
-            <div className="flex justify-center py-10 text-sm text-slate-400">A carregar áudios…</div>
+            <div className="flex justify-center py-10 text-sm text-slate-400">Carregando áudios…</div>
           ) : items.length === 0 ? (
             <div className="space-y-3 py-6 text-center text-sm text-slate-400">
               <p>Nenhum áudio na biblioteca deste livro.</p>
@@ -192,7 +192,7 @@ export default function AudioLibraryPickModal({
                   onClick={() => onOpenMediaTab()}
                   className="text-xs font-semibold text-amber-400 underline decoration-amber-500/50 hover:text-amber-300"
                 >
-                  Abrir Mídia → Áudios para enviar ficheiros
+                  Abrir Mídia → Áudios para enviar arquivos
                 </button>
               ) : null}
             </div>

@@ -96,7 +96,7 @@ export async function apiFetch(path, options = {}) {
       e instanceof TypeError || /failed to fetch|networkerror|load failed/i.test(msg);
     if (looksNetwork) {
       throw new Error(
-        `Sem ligação à API (${base}). Inicie o backend: na raiz do repo rode "npm install" uma vez e depois "npm run dev", ou noutro terminal "cd backend" e "npm run dev".`,
+        `Sem conexão com a API (${base}). Inicie o backend: na raiz do repo rode "npm install" uma vez e depois "npm run dev", ou noutro terminal "cd backend" e "npm run dev".`,
       );
     }
     throw e;

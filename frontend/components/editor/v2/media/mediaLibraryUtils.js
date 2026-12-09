@@ -28,7 +28,7 @@ export function libraryItemBusyKey(item) {
 }
 
 /**
- * Rótulo curto + variante visual para distinguir JPG, PNG, GIF, etc. na grelha da biblioteca.
+ * Rótulo curto + variante visual para distinguir JPG, PNG, GIF, etc. na grade da biblioteca.
  */
 export function getLibraryMediaFormatBadge(item, { isAudio, isVideo, previewUrl } = {}) {
   const name = String(item?.name || '');

@@ -6,7 +6,7 @@ import { uploadFile } from './storageApi';
  */
 export async function uploadAdminContentImage(file, kind) {
   if (!file || !file.type?.startsWith('image/')) {
-    throw new Error('Selecione um ficheiro de imagem (PNG, JPG, GIF, WebP).');
+    throw new Error('Selecione um arquivo de imagem (PNG, JPG, GIF, WebP).');
   }
   const ext = (file.name.split('.').pop() || 'png').replace(/[^\w]/g, '');
   const safeKind = String(kind || 'content').replace(/[^\w-]/g, '');

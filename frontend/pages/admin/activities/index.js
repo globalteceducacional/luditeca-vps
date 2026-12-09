@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import Head from 'next/head';
-import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { Badge, Spinner, Table } from 'reactstrap';
+import { Badge, Table } from 'reactstrap';
 import Layout from '../../../components/Layout';
+import { TableRowsSkeleton } from '../../../components/argon/LuditecaSkeleton';
 import ArgonEmptyState from '../../../components/argon/ArgonEmptyState';
 import ArgonCmsShell, { ArgonTableCard } from '../../../components/argon/ArgonCmsShell';
 import { LuditecaAlert, LuditecaButton } from '../../../components/argon/luditeca';
+import useConfirmDialog from '../../../components/argon/useConfirmDialog';
 import { useAuth } from '../../../contexts/auth';
 import { deleteActivity, listActivities, updateActivity } from '../../../lib/activities';
 import { CMS_ROLES, isRole } from '../../../lib/roles';
@@ -36,14 +37,33 @@ export default function AdminActivitiesPage() {
     if (user && isRole(user, CMS_ROLES)) load();
   }, [user, load]);
 
+  const { confirm, confirmDialog } = useConfirmDialog();
+
   const togglePublish = async (row) => {
+    if (
+      row.is_published &&
+      !(await confirm({
+        title: 'Remover da app?',
+        message: `«${row.title || 'Sem título'}» deixa de aparecer para os alunos na app.`,
+        confirmLabel: 'Remover da app',
+        danger: true,
+      }))
+    ) {
+      return;
+    }
     const { error: err } = await updateActivity(row.id, { is_published: !row.is_published });
     if (err) setError(err.message);
     else await load();
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Excluir esta atividade?')) return;
+    const ok = await confirm({
+      title: 'Excluir esta atividade?',
+      message: 'Esta ação não pode ser desfeita.',
+      confirmLabel: 'Excluir',
+      danger: true,
+    });
+    if (!ok) return;
     const { error: err } = await deleteActivity(id);
     if (err) setError(err.message);
     else await load();
@@ -53,38 +73,33 @@ export default function AdminActivitiesPage() {
 
   return (
     <Layout>
+      {confirmDialog}
       <Head>
-        <title>Atividades | Admin</title>
+        <title>Atividades | Luditeca</title>
       </Head>
       <ArgonCmsShell
         contentConstrained
         title="Atividades"
-        subtitle="Gestão de atividades interativas na app infantil."
         actionLabel="Nova"
         actionIcon="ni ni-fat-add"
         onAction={() => router.push('/admin/activities/new/edit')}
-        headerExtra={
-          <LuditecaButton variant="link" size="sm" tag={Link} href="/admin" className="p-0">
-            ← Hub admin
-          </LuditecaButton>
-        }
         loading={loading && rows.length === 0}
         loadingVariant="table"
         loadingLabel="Atividades"
       >
         {error ? <LuditecaAlert color="danger">{error}</LuditecaAlert> : null}
-        <ArgonTableCard title="Registos">
+        <ArgonTableCard title="Registros">
           {loading ? (
-            <div className="text-center py-4">
-              <Spinner color="primary" />
-            </div>
+            <Table className="align-items-center table-flush mb-0">
+              <TableRowsSkeleton rows={5} cols={5} />
+            </Table>
           ) : (
             <Table className="align-items-center table-flush" responsive>
               <thead className="thead-light">
                 <tr>
                   <th>Atividade</th>
                   <th>Tipo</th>
-                  <th>Estado</th>
+                  <th>Status</th>
                   <th className="text-right">Ações</th>
                 </tr>
               </thead>
@@ -97,7 +112,6 @@ export default function AdminActivitiesPage() {
                         icon="ni ni-bullet-list-67"
                         iconShape="info"
                         title="Nenhuma atividade"
-                        description="Crie quizzes e jogos para a app infantil."
                         primaryLabel="Nova atividade"
                         primaryHref="/admin/activities/new/edit"
                       />

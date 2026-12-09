@@ -6,6 +6,7 @@ import '../styles/fonts.css';
 import '../styles/argon-luditeca.css';
 import '../styles/luditeca-ds.css';
 
+import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from '../contexts/auth';
 import { CmsThemeProvider } from '../contexts/cmsTheme';
 import { devLog } from '../lib/devLog';
@@ -23,6 +24,7 @@ function LuditecaApp({ Component, pageProps }) {
         <Layout>
           <Component {...pageProps} />
         </Layout>
+        <Toaster position="bottom-right" toastOptions={{ duration: 4000, className: 'luditeca-toast' }} />
       </CmsThemeProvider>
     </AuthProvider>
   );

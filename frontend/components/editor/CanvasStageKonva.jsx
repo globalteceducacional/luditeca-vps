@@ -85,7 +85,7 @@ function nodeMediaMetaKey(props) {
   return '';
 }
 
-/** Indica se o nó tem áudio vinculado (URL ou ficheiro em storage). */
+/** Indica se o nó tem áudio vinculado (URL ou arquivo em storage). */
 function hasLinkedAudioFromProps(props) {
   if (!props) return false;
   const url = String(props.audio || '').trim();
@@ -175,7 +175,7 @@ function NodeAudioBadgeOverlay({ node, isPreviewMode, onSelectNode }) {
  * Carrega <img> para Konva.Image (drawImage).
  *
  * GIF no canvas: o Chrome (e outros) muitas vezes NÃO avançam frames se o <img> está
- * em `body` com coordenadas fora do ecrã — drawImage fica no 1.º frame. Na mídia/páginas
+ * em `body` com coordenadas fora do tela — drawImage fica no 1.º frame. Na mídia/páginas
  * o <img> está dentro do painel visível e anima. Por isso anexamos ao host DENTRO do
  * wrapper do stage (`OffscreenImageHostContext`), micro-réctangulo no canto (opacity baixa).
  *
@@ -759,7 +759,7 @@ function SelectedVideoFloatingPreview({ node }) {
   if (!resolved) {
     return (
       <div className="pointer-events-auto absolute right-3 bottom-3 z-[5] max-w-[min(20rem,90vw)] rounded border border-gray-700 bg-gray-950/90 px-3 py-2 text-xs text-gray-400 backdrop-blur">
-        A carregar URL do video…
+        Carregando URL do video…
       </div>
     );
   }
@@ -2386,7 +2386,7 @@ export default function CanvasStageKonva({
     if (!layer || !hasVisibleImageNodes) return;
     // Konva.Animation: redesenha o layer em cada frame → copia frame actual do GIF para canvas
     const anim = new Konva.Animation(() => {
-      // sem cálculos: o simples facto de existir um Animation ativo força o redraw do layer
+      // sem cálculos: o simples fato de existir um Animation ativo força o redraw do layer
     }, layer);
     anim.start();
     return () => {

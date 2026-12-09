@@ -33,7 +33,7 @@ export default function NewBookWizardPage() {
         <Head>
           <title>Novo livro | Luditeca CMS</title>
         </Head>
-        <ArgonCmsShell title="Novo livro" loading loadingLabel="A carregar…" />
+        <ArgonCmsShell title="Novo livro" loading loadingLabel="Carregando…" />
       </Layout>
     );
   }
@@ -57,12 +57,11 @@ export default function NewBookWizardPage() {
       ) : null}
 
       {w.loading ? (
-        <LoadingProgressOverlay active title="Criando livro" message="A guardar no servidor…" mode="indeterminate" />
+        <LoadingProgressOverlay active title="Criando livro" message="Salvando no servidor…" mode="indeterminate" />
       ) : null}
 
       <ArgonCmsShell
         title="Assistente — novo livro"
-        subtitle="Livro com editor visual (canvas) e importação PPTX. Não usa os tipos animado/interativo/digital da app."
         headerExtra={
           <div className="d-flex flex-wrap align-items-center">
             <LuditecaButton color="link" size="sm" tag={Link} href="/books/new" className="p-0 mr-3">
@@ -101,8 +100,7 @@ export default function NewBookWizardPage() {
             {w.step === 0 ? (
               <ArgonFormCard title="Bem-vindo">
                 <p className="text-muted mb-4">
-                  Define a ficha do livro e os <strong>capítulos</strong>. Opcionalmente importa um PowerPoint. No fim,
-                  abrimos o <strong>editor visual</strong> para continuar as páginas no canvas.
+                  Ficha, capítulos e importação opcional de PowerPoint. Depois abre o editor visual.
                 </p>
                 <LuditecaButton color="primary" className="luditeca-btn-gradient" type="button" onClick={() => w.setStep(1)}>
                   Começar
@@ -197,7 +195,7 @@ export default function NewBookWizardPage() {
                         <FormGroup>
                           <label className={`btn btn-primary mb-0 luditeca-btn-gradient ${w.importingPptx ? 'disabled' : ''}`}>
                             <FiUpload className="mr-2" />
-                            {w.importingPptx ? 'A importar…' : 'Selecionar PPTX'}
+                            {w.importingPptx ? 'Importando…' : 'Selecionar PPTX'}
                             <input
                               type="file"
                               accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"
@@ -221,11 +219,11 @@ export default function NewBookWizardPage() {
                       </LuditecaButton>
                       {w.step < 3 ? (
                         <LuditecaButton color="primary" type="submit" className="luditeca-btn-gradient">
-                          Seguinte
+                          Próximo
                         </LuditecaButton>
                       ) : (
                         <LuditecaButton color="success" type="submit" disabled={w.loading}>
-                          {w.loading ? 'A criar…' : 'Criar livro e abrir editor'}
+                          {w.loading ? 'Criando…' : 'Criar livro e abrir editor'}
                         </LuditecaButton>
                       )}
                     </div>
@@ -237,8 +235,7 @@ export default function NewBookWizardPage() {
         </Row>
 
         <p className="small text-muted mt-3 mb-0 text-center">
-          Precisa de livro animado, interativo ou e-book na app?{' '}
-          <Link href="/books/new">Escolher fluxo na app infantil</Link>
+          <Link href="/books/new">Outros tipos de livro</Link>
         </p>
       </ArgonCmsShell>
     </Layout>
