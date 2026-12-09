@@ -36,8 +36,10 @@ services:
       - luditeca_storage:/app/storage
     depends_on:
       - db
+    # Só localhost: o acesso público passa pelo nginx (HTTPS). Antes estava
+    # em 0.0.0.0 e a API respondia em http://IP:4000 sem TLS.
     ports:
-      - "4000:4000"
+      - "127.0.0.1:4000:4000"
     networks:
       - luditeca
 

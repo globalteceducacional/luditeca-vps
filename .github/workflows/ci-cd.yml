@@ -1,0 +1,163 @@
+name: CI/CD
+
+# Em todo push/PR: testes de back, front e segurança.
+# Em push para main com tudo verde: deploy automático na VPS.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  backend:
+    name: Backend (tipos, unit, integração)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: luditeca_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U ci"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://ci:ci@localhost:5432/luditeca_test?schema=public
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run typecheck
+      - name: Testes unitários
+        run: npm test
+      - name: Testes de integração e segurança da API
+        run: npm run test:integration
+      - name: Build
+        run: npm run build
+
+  frontend:
+    name: Frontend (testes + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      NEXT_PUBLIC_API_URL: https://luditeca.com/api
+      NEXT_PUBLIC_MEDIA_BASE_URL: https://luditeca.com/media
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Testes
+        run: npx vitest run
+      - name: Build de produção
+        run: npx next build
+
+  security:
+    name: Segurança (dependências + segredos)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      # Falha com vulnerabilidade alta/crítica em dependências de produção.
+      # Exceções conhecidas ficam em audit-ci.json (com motivo).
+      - name: Auditoria de dependências (backend)
+        working-directory: backend
+        run: npx --yes audit-ci@7 --config ../audit-ci.json
+      - name: Auditoria de dependências (frontend)
+        working-directory: frontend
+        run: npx --yes audit-ci@7 --config ../audit-ci.json
+      - name: Procurar segredos no código (gitleaks)
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.24.2/gitleaks_8.24.2_linux_x64.tar.gz \
+            | tar -xz gitleaks
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            RANGE="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          elif [ "${{ github.event.before }}" != "" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
+            RANGE="${{ github.event.before }}..${{ github.sha }}"
+          else
+            RANGE="${{ github.sha }}~1..${{ github.sha }}"
+          fi
+          echo "A analisar commits: $RANGE"
+          ./gitleaks git --redact --no-banner --config .gitleaks.toml --log-opts="$RANGE" .
+
+  docker:
+    name: Imagens Docker (as mesmas do deploy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build da imagem da API
+        run: docker build -t luditeca-api:ci backend
+      - name: A imagem da API arranca as dependências nativas (sharp) e o código
+        run: |
+          docker run --rm -e CORS_ORIGIN=https://luditeca.com --entrypoint node luditeca-api:ci -e '
+            import("sharp")
+              .then((s) => console.log("sharp", s.default.versions.sharp))
+              .then(() => import("/app/dist/app.js"))
+              .then(() => console.log("app.js OK"))
+              .catch((e) => { console.error(e); process.exit(1); });'
+      - name: Build da imagem do CMS
+        run: >-
+          docker build -t luditeca-web:ci frontend
+          --build-arg NEXT_PUBLIC_API_URL=https://luditeca.com/api
+          --build-arg NEXT_PUBLIC_MEDIA_BASE_URL=https://luditeca.com/media
+
+  deploy:
+    name: Deploy na VPS
+    needs: [backend, frontend, security, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - name: Configurar SSH
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Executar deploy
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+        # A chave só pode executar scripts/deploy.sh (command= no authorized_keys).
+        run: ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes "root@$VPS_HOST"
+      - name: Verificar o site público
+        run: |
+          for i in $(seq 1 10); do
+            if curl -fsS https://luditeca.com/api/health && curl -fsS -o /dev/null https://luditeca.com/login; then
+              echo; echo "Site no ar."; exit 0
+            fi
+            sleep 5
+          done
+          echo "O site não respondeu após o deploy."; exit 1

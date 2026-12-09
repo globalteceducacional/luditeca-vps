@@ -1,0 +1,13 @@
+# Regras padrão do gitleaks + exceções para valores de teste/exemplo.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Valores falsos de testes e ficheiros de exemplo"
+paths = [
+  '''(^|/)test/''',
+  '''\.test\.(js|jsx|ts|tsx)$''',
+  '''(^|/)\.env\.example$''',
+  '''(^|/)env\.vps\.example$''',
+  '''(^|/)package-lock\.json$''',
+]

@@ -21,7 +21,9 @@
     "seed:interactive-demo": "tsx scripts/seed-interactive-demo.ts",
     "publish:interactive-demo": "tsx scripts/publish-interactive-demo.ts",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "typecheck": "tsc --noEmit -p ."
   },
   "overrides": {
     "effect": "^3.21.0"
@@ -41,7 +43,7 @@
     "jsonwebtoken": "^9.0.2",
     "jszip": "^3.10.1",
     "p-limit": "^7.3.0",
-    "sharp": "^0.34.5"
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
